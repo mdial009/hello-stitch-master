@@ -7,14 +7,22 @@ const {
   safeLocalStorageGet,
   sortBookmarksInManualOrder,
   searchSettingsSections,
+  searchBookmarks,
   isSafeBookmarkUrl,
+  getPublicHttpUrlForCheck,
   getFaviconUrl,
+  isValidAnalyticsLinkCheckSnapshot,
   validateBookmarkImport,
   parseBookmarkBackup,
+  createBookmarkHtmlExport,
   isValidWorkHoursConfig,
   isWithinWorkHoursAt,
   getWorkModeScheduleStatus,
   filterWorkModeColumns,
+  getSavedWorkModeProfiles,
+  getActiveWorkModeProfileId,
+  saveWorkModeProfiles,
+  isValidWorkModeProfiles,
 } = require('../utils');
 
 // normalizeUrl
@@ -60,6 +68,32 @@ assert.deepStrictEqual(
 );
 assert.strictEqual(searchSettingsSections(settingsSections, "   ").length, 0);
 
+const searchableBookmarks = [
+  { title: "Café Guide", url: "https://example.com/articles" },
+  { title: "Project Board", url: "https://tasks.example.net/board", folderLabel: "Work" },
+];
+const bookmarkTags = {
+  "https://example.com/articles": ["recipes", "reference"],
+  "https://tasks.example.net/board": ["planning"],
+};
+const bookmarkNotes = {
+  "https://example.com/articles": "Café itinerary for spring break",
+};
+assert.deepStrictEqual(
+  searchBookmarks(searchableBookmarks, "cafe recipes", bookmarkTags).map(({ title }) => title),
+  ["Café Guide"]
+);
+assert.deepStrictEqual(
+  searchBookmarks(searchableBookmarks, "tasks board planning", bookmarkTags).map(({ title }) => title),
+  ["Project Board"]
+);
+assert.deepStrictEqual(
+  searchBookmarks(searchableBookmarks, "cafe spring", bookmarkTags, bookmarkNotes).map(({ title }) => title),
+  ["Café Guide"]
+);
+assert.deepStrictEqual(searchBookmarks(searchableBookmarks, "missing", bookmarkTags), []);
+assert.deepStrictEqual(searchBookmarks(searchableBookmarks, "   ", bookmarkTags), []);
+
 // trunc
 assert.strictEqual(trunc('hello', 2), 'h…');
 assert.strictEqual(trunc('short', 10), 'short');
@@ -68,6 +102,7 @@ assert.strictEqual(trunc('short', 10), 'short');
 const storedValues = new Map([['remoteFaviconsEnabled', 'false']]);
 global.localStorage = {
   getItem: (key) => storedValues.get(key) ?? null,
+  setItem: (key, value) => storedValues.set(key, String(value)),
 };
 assert.strictEqual(safeLocalStorageGet('missing', [], Array.isArray).length, 0);
 assert.strictEqual(
@@ -75,8 +110,35 @@ assert.strictEqual(
   false
 );
 assert.strictEqual(getFaviconUrl('https://example.com/path'), '');
+assert.strictEqual(isValidAnalyticsLinkCheckSnapshot({
+  checkedAt: 1700000000000,
+  complete: true,
+  results: [{
+    url: "https://example.com/",
+    label: "Example",
+    host: "example.com",
+    message: "Responded (200)",
+    status: "reachable",
+  }],
+}), true);
+assert.strictEqual(isValidAnalyticsLinkCheckSnapshot({
+  checkedAt: 1700000000000,
+  complete: true,
+  results: [{ url: "https://example.com/", status: "unknown" }],
+}), false);
 assert.strictEqual(isSafeBookmarkUrl('JAVASCRIPT:alert(1)'), false);
 assert.strictEqual(isSafeBookmarkUrl('https://example.com'), true);
+assert.strictEqual(
+  getPublicHttpUrlForCheck("https://example.com/path?token=1#section"),
+  "https://example.com/path?token=1"
+);
+assert.strictEqual(getPublicHttpUrlForCheck("http://127.0.0.1/admin"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("http://192.168.1.1/"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("http://172.16.0.1/"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("https://printer.local/"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("https://example.onion/"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("https://user:pass@example.com/"), null);
+assert.strictEqual(getPublicHttpUrlForCheck("javascript:alert(1)"), null);
 storedValues.set('remoteFaviconsEnabled', 'true');
 assert.strictEqual(
   getFaviconUrl('https://example.com/path'),
@@ -127,6 +189,26 @@ const fullBackup = parseBookmarkBackup({
 });
 assert.deepStrictEqual(fullBackup.settings, { selectedTheme: "matrix" });
 assert.strictEqual(fullBackup.isFullBackup, true);
+const bookmarkHtml = createBookmarkHtmlExport([
+  {
+    title: "Work & <Dev>",
+    children: [{
+      title: "Docs > Notes",
+      url: "https://example.com/?a=1&b=2",
+      path: ["Work & <Dev>", "Nested"],
+    }],
+  },
+  {
+    title: "/",
+    children: [{ title: "Root link", url: "https://root.example/", path: [] }],
+  },
+]);
+assert(bookmarkHtml.startsWith("<!DOCTYPE NETSCAPE-Bookmark-file-1>"));
+assert(bookmarkHtml.includes("<H3>Work &amp; &lt;Dev&gt;</H3>"));
+assert(bookmarkHtml.includes("<H3>Nested</H3>"));
+assert(bookmarkHtml.includes('HREF="https://example.com/?a=1&amp;b=2"'));
+assert(bookmarkHtml.includes("Docs &gt; Notes"));
+assert(bookmarkHtml.includes('<A HREF="https://root.example/">Root link</A>'));
 assert.throws(() => parseBookmarkBackup({
   format: "hello-stitch-full-backup",
   version: 2,
@@ -208,6 +290,34 @@ assert.deepStrictEqual(
   })),
   [{ title: 'Work', ids: ['bookmark-1', 'bookmark-2'] }]
 );
+
+storedValues.set("workModeFolders", JSON.stringify(["Work"]));
+storedValues.set("selectedTheme", "ocean");
+const migratedWorkProfiles = getSavedWorkModeProfiles();
+assert.deepStrictEqual(migratedWorkProfiles.map(({ name, folderPaths, theme }) => ({
+  name,
+  folderPaths,
+  theme,
+})), [{
+  name: "Work",
+  folderPaths: ["Work"],
+  theme: "ocean",
+}]);
+assert.strictEqual(getActiveWorkModeProfileId(), "work-default");
+const schoolProfile = {
+  id: "school",
+  name: "School",
+  folderPaths: ["School"],
+  theme: "matrix",
+  shortcutKeys: ["builtin:youtube-button"],
+};
+assert.strictEqual(saveWorkModeProfiles([...migratedWorkProfiles, schoolProfile]), true);
+storedValues.set("workModeActiveProfile", "school");
+assert.strictEqual(getActiveWorkModeProfileId(), "school");
+assert.strictEqual(isValidWorkModeProfiles([
+  schoolProfile,
+  { ...schoolProfile, name: "School 2" },
+]), false);
 
 // isESTJobsTimeAndWorkday can't be reliably asserted without mocking date, but ensure it returns a boolean
 assert.strictEqual(typeof isESTJobsTimeAndWorkday(), 'boolean');

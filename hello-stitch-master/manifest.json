@@ -5,14 +5,22 @@
   "description": "A bookmarks manager with customizable title and themes",
   "permissions": [
     "bookmarks",
-    "history"
+    "history",
+    "activeTab",
+    "contextMenus",
+    "storage"
+  ],
+  "optional_permissions": [
+    "tabs"
   ],
   "host_permissions": [
     "https://fonts.googleapis.com/*",
     "https://fonts.gstatic.com/*"
   ],
   "optional_host_permissions": [
-    "https://www.google.com/*"
+    "https://www.google.com/*",
+    "http://*/*",
+    "https://*/*"
   ],
   "icons": {
     "16": "icons/web/icons8-stitch-color-16.png",
@@ -20,6 +28,8 @@
     "144": "icons/web/icons8-stitch-color-144.png"
   },
   "action": {
+    "default_title": "Save current tab to Hello Stitch",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/web/icons8-stitch-color-16.png",
       "48": "icons/web/icons8-stitch-color-48.png",
@@ -28,5 +38,21 @@
   },
   "chrome_url_overrides": {
     "newtab": "index.html"
+  },
+  "background": {
+    "scripts": ["background.js"],
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Open the Save current tab popup"
+    }
+  },
+  "omnibox": {
+    "keyword": "bm"
   }
 }

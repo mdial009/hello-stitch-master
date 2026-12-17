@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="description" content="A beautiful bookmarks manager for Chrome and Firefox with customizable themes, work mode, and quick access to your favorite sites." />
+  <script src="new-tab-redirect.js"></script>
   <title></title>
   <link rel="icon" type="image/png" sizes="16x16" href="icons/web/icons8-stitch-color-16.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/web/icons8-stitch-color-32.png" />
@@ -15,6 +16,8 @@
   <script src="utils.js" defer></script>
   <script src="bookmark-import.js" defer></script>
   <script src="bookmark-actions.js" defer></script>
+  <script src="analytics-link-check.js" defer></script>
+  <script src="settings-sync.js" defer></script>
   <script src="script.js" defer></script>
   <script src="render.js" defer></script>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -44,46 +47,50 @@
     <div class="search-bar">
       <input type="text" id="search-input" placeholder="Search bookmarks..." data-tooltip="Search bookmark titles; matching text is highlighted." />
       <span id="total-bookmark-count"></span>
+      <button type="button" id="bookmark-command-open" class="small-button" aria-keyshortcuts="Control+K Meta+K" title="Search bookmarks by title, URL, tag, or note (Ctrl+K or Cmd+K)">Open bookmark <kbd>Ctrl/⌘ K</kbd></button>
     </div>
-    <div class="search-enhancements">
-      <button id="search-history-toggle" class="search-enhancement-btn" title="Search History" data-tooltip="View your recent searches">
-        <span class="btn-icon">🕒</span> History
-      </button>
-      <button id="smart-suggestions-toggle" class="search-enhancement-btn" title="Smart Suggestions" data-tooltip="AI-powered suggestions based on your usage">
-        <span class="btn-icon">💡</span> Suggestions
-      </button>
-    </div>
-    <div id="search-history-panel" class="search-panel">
-      <div class="panel-header">
-        <h3>Search History</h3>
-        <button id="clear-history-btn" class="small-button" title="Clear all search history">Clear History</button>
+    <details id="home-tools-disclosure" class="home-tools-disclosure">
+      <summary>Shortcuts &amp; search tools</summary>
+      <div class="search-enhancements">
+        <button id="search-history-toggle" class="search-enhancement-btn" title="Search History" data-tooltip="View your recent searches">
+          <span class="btn-icon">🕒</span> History
+        </button>
+        <button id="smart-suggestions-toggle" class="search-enhancement-btn" title="Smart Suggestions" data-tooltip="AI-powered suggestions based on your usage">
+          <span class="btn-icon">💡</span> Suggestions
+        </button>
       </div>
-      <div id="search-history-container" class="panel-content">
-        <div class="empty-history">No search history yet</div>
+      <div id="search-history-panel" class="search-panel">
+        <div class="panel-header">
+          <h3>Search History</h3>
+          <button id="clear-history-btn" class="small-button" title="Clear all search history">Clear History</button>
+        </div>
+        <div id="search-history-container" class="panel-content">
+          <div class="empty-history">No search history yet</div>
+        </div>
       </div>
-    </div>
-    <div id="smart-suggestions-panel" class="search-panel">
-      <div class="panel-header">
-        <h3>Smart Suggestions</h3>
-        <span class="suggestion-hint">Based on your recent searches and usage patterns</span>
+      <div id="smart-suggestions-panel" class="search-panel">
+        <div class="panel-header">
+          <h3>Smart Suggestions</h3>
+          <span class="suggestion-hint">Based on your recent searches and usage patterns</span>
+        </div>
+        <div id="smart-suggestions-container" class="panel-content">
+          <div class="empty-suggestions">No suggestions yet</div>
+        </div>
       </div>
-      <div id="smart-suggestions-container" class="panel-content">
-        <div class="empty-suggestions">No suggestions yet</div>
+      <div class="quick-links">
+        <button class="search-button chatgpt-btn" id="chatgpt-button" data-tooltip="Open ChatGPT" aria-label="Open ChatGPT"><img class="quick-link-favicon" alt="" data-url="https://chat.openai.com/" /><span class="quick-link-monogram" aria-hidden="true">C</span><span class="quick-link-label">ChatGPT</span></button>
+        <button class="search-button grok-btn" id="grok-button" data-tooltip="Open Grok" aria-label="Open Grok"><img class="quick-link-favicon" alt="" data-url="https://grok.com/" /><span class="quick-link-monogram" aria-hidden="true">G</span><span class="quick-link-label">Grok</span></button>
+        <button class="search-button amazon-btn" id="amazon-button" data-tooltip="Open Amazon" aria-label="Open Amazon"><img class="quick-link-favicon" alt="" data-url="https://www.amazon.com/" /><span class="quick-link-monogram" aria-hidden="true">A</span><span class="quick-link-label">Amazon</span></button>
+        <button class="search-button gemini-btn" id="gemini-button" data-tooltip="Open Gemini" aria-label="Open Gemini"><img class="quick-link-favicon" alt="" data-url="https://gemini.google.com/" /><span class="quick-link-monogram" aria-hidden="true">G</span><span class="quick-link-label">Gemini</span></button>
+        <button class="search-button reddit-btn" id="reddit-button" data-tooltip="Open Reddit" aria-label="Open Reddit"><img class="quick-link-favicon" alt="" data-url="https://www.reddit.com/" /><span class="quick-link-monogram" aria-hidden="true">R</span><span class="quick-link-label">Reddit</span></button>
+        <button class="search-button twitch-btn" id="twitch-button" data-tooltip="Open Twitch" aria-label="Open Twitch"><img class="quick-link-favicon" alt="" data-url="https://www.twitch.tv/" /><span class="quick-link-monogram" aria-hidden="true">T</span><span class="quick-link-label">Twitch</span></button>
+        <button class="search-button youtube-btn" id="youtube-button" data-tooltip="Open YouTube" aria-label="Open YouTube"><img class="quick-link-favicon" alt="" data-url="https://www.youtube.com/" /><span class="quick-link-monogram" aria-hidden="true">▶</span><span class="quick-link-label">YouTube</span></button>
+        <button class="search-button instagram-btn" id="instagram-button" data-tooltip="Open Instagram" aria-label="Open Instagram"><img class="quick-link-favicon" alt="" data-url="https://www.instagram.com/" /><span class="quick-link-monogram" aria-hidden="true">◎</span><span class="quick-link-label">Instagram</span></button>
+        <button class="search-button facebook-btn" id="facebook-button" data-tooltip="Open Facebook" aria-label="Open Facebook"><img class="quick-link-favicon" alt="" data-url="https://www.facebook.com/" /><span class="quick-link-monogram" aria-hidden="true">f</span><span class="quick-link-label">Facebook</span></button>
+        <button class="search-button notion-btn" id="notion-button" data-tooltip="Open Notion" aria-label="Open Notion"><img class="quick-link-favicon" alt="" data-url="https://www.notion.so/" /><span class="quick-link-monogram" aria-hidden="true">N</span><span class="quick-link-label">Notion</span></button>
+        <button class="search-button claude-btn" id="claude-button" data-tooltip="Open Claude AI" aria-label="Open Claude AI"><img class="quick-link-favicon" alt="" data-url="https://claude.ai/" /><span class="quick-link-monogram" aria-hidden="true">C</span><span class="quick-link-label">Claude AI</span></button>
       </div>
-    </div>
-    <div class="quick-links">
-      <button class="search-button chatgpt-btn" id="chatgpt-button" data-tooltip="Open ChatGPT" aria-label="Open ChatGPT"><img class="quick-link-favicon" alt="" data-url="https://chat.openai.com/" /><span class="quick-link-label">ChatGPT</span></button>
-      <button class="search-button grok-btn" id="grok-button" data-tooltip="Open Grok" aria-label="Open Grok"><img class="quick-link-favicon" alt="" data-url="https://grok.com/" /><span class="quick-link-label">Grok</span></button>
-      <button class="search-button amazon-btn" id="amazon-button" data-tooltip="Open Amazon" aria-label="Open Amazon"><img class="quick-link-favicon" alt="" data-url="https://www.amazon.com/" /><span class="quick-link-label">Amazon</span></button>
-      <button class="search-button gemini-btn" id="gemini-button" data-tooltip="Open Gemini" aria-label="Open Gemini"><img class="quick-link-favicon" alt="" data-url="https://gemini.google.com/" /><span class="quick-link-label">Gemini</span></button>
-      <button class="search-button reddit-btn" id="reddit-button" data-tooltip="Open Reddit" aria-label="Open Reddit"><img class="quick-link-favicon" alt="" data-url="https://www.reddit.com/" /><span class="quick-link-label">Reddit</span></button>
-      <button class="search-button twitch-btn" id="twitch-button" data-tooltip="Open Twitch" aria-label="Open Twitch"><img class="quick-link-favicon" alt="" data-url="https://www.twitch.tv/" /><span class="quick-link-label">Twitch</span></button>
-      <button class="search-button youtube-btn" id="youtube-button" data-tooltip="Open YouTube" aria-label="Open YouTube"><img class="quick-link-favicon" alt="" data-url="https://www.youtube.com/" /><span class="quick-link-label">YouTube</span></button>
-      <button class="search-button instagram-btn" id="instagram-button" data-tooltip="Open Instagram" aria-label="Open Instagram"><img class="quick-link-favicon" alt="" data-url="https://www.instagram.com/" /><span class="quick-link-label">Instagram</span></button>
-      <button class="search-button facebook-btn" id="facebook-button" data-tooltip="Open Facebook" aria-label="Open Facebook"><img class="quick-link-favicon" alt="" data-url="https://www.facebook.com/" /><span class="quick-link-label">Facebook</span></button>
-      <button class="search-button notion-btn" id="notion-button" data-tooltip="Open Notion" aria-label="Open Notion"><img class="quick-link-favicon" alt="" data-url="https://www.notion.so/" /><span class="quick-link-label">Notion</span></button>
-      <button class="search-button claude-btn" id="claude-button" data-tooltip="Open Claude AI" aria-label="Open Claude AI"><img class="quick-link-favicon" alt="" data-url="https://claude.ai/" /><span class="quick-link-label">Claude AI</span></button>
-    </div>
+    </details>
     <div class="bookmark-sort-controls" aria-label="Bookmark sorting">
       <span>Sort:</span>
       <button id="sort-frequency" class="small-button" data-tooltip="Sort by most visited">Most Visited</button>
@@ -101,13 +108,34 @@
   </div>
   
   <div id="container"></div>
-<button id="go-to-top" data-tooltip="Scroll to top">Top</button>
+  <button id="go-to-top" data-tooltip="Scroll to top">Top</button>
+  <div id="bookmark-undo-toast" class="bookmark-undo-toast" role="status" aria-live="polite" hidden>
+    <span id="bookmark-undo-message"></span>
+    <button type="button" id="bookmark-undo-action">Undo</button>
+  </div>
+
+  <div id="bookmark-command-palette" class="extension-dialog-backdrop" aria-hidden="true">
+    <section class="extension-dialog bookmark-command-dialog" role="dialog" aria-modal="true" aria-labelledby="bookmark-command-title">
+      <div class="bookmark-command-header">
+        <h2 id="bookmark-command-title">Open a bookmark</h2>
+        <button type="button" id="bookmark-command-close" class="settings-close-btn" aria-label="Close bookmark search">&times;</button>
+      </div>
+      <label class="visually-hidden" for="bookmark-command-input">Search bookmark titles, URLs, tags, and notes</label>
+      <input id="bookmark-command-input" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bookmark-command-results" placeholder="Type a title, URL, tag, or note..." autocomplete="off" />
+      <p id="bookmark-command-status" class="bookmark-command-status" aria-live="polite">Type to search your bookmarks.</p>
+      <div id="bookmark-command-results" class="bookmark-command-results" role="listbox" aria-label="Matching bookmarks"></div>
+      <p class="bookmark-command-hint"><kbd>↑</kbd> <kbd>↓</kbd> to choose · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close</p>
+    </section>
+  </div>
   
   <div id="edit-modal">
     <form id="edit-form">
       <label>Title: <input type="text" id="edit-title" /></label>
       <label>URL: <input type="text" id="edit-url" /></label>
       <label>Folder: <select id="edit-folder"></select></label>
+      <label for="edit-tags">Tags (comma-separated):</label>
+      <input type="text" id="edit-tags" aria-describedby="edit-tags-help" />
+      <small id="edit-tags-help">Edit or add tags. Click a tag on a bookmark to filter by it.</small>
       <div class="modal-footer">
         <button type="button" id="edit-cancel" data-tooltip="Discard changes">Cancel</button>
         <button type="submit" id="edit-save" data-tooltip="Save changes">Save</button>
@@ -119,6 +147,24 @@
     <form id="workmode-form">
       <h2 id="workmode-title" tabindex="-1">Work Mode settings</h2>
       <p class="workmode-intro">Choose when to automatically show your work bookmarks. Times use Eastern Time and adjust for daylight saving.</p>
+      <div class="workmode-section" aria-label="Work Mode profiles">
+        <h3>Profiles</h3>
+        <p class="workmode-hint">Switch profiles from the Work Mode controls. The existing schedule applies to the selected profile.</p>
+        <label for="workmode-profile-select">Edit profile</label>
+        <div class="workmode-profile-controls">
+          <select id="workmode-profile-select" aria-label="Choose profile to edit"></select>
+          <button type="button" id="workmode-profile-add">Add profile</button>
+          <button type="button" id="workmode-profile-delete">Delete profile</button>
+        </div>
+        <label for="workmode-profile-name">Profile name</label>
+        <input id="workmode-profile-name" type="text" maxlength="40" required />
+        <label for="workmode-profile-theme">Profile theme</label>
+        <select id="workmode-profile-theme"></select>
+        <fieldset class="workmode-shortcuts">
+          <legend>Shortcuts in this profile</legend>
+          <div id="workmode-profile-shortcuts"></div>
+        </fieldset>
+      </div>
       <div class="workmode-toggle-container">
         <label class="workmode-toggle">
           <input type="checkbox" id="workmode-enabled-toggle" aria-describedby="workmode-status-text" />
@@ -173,9 +219,18 @@
     </form>
   </div>
   
-  <div id="multi-open-bar">
+  <div id="multi-open-bar" role="region" aria-label="Selected bookmark actions">
+    <span id="multi-selection-count" role="status" aria-live="polite"></span>
     <button id="multi-open-button" data-tooltip="Open all selected bookmarks">Open</button>
+    <label class="visually-hidden" for="multi-move-folder">Move selected bookmarks to folder</label>
+    <select id="multi-move-folder" aria-label="Move selected bookmarks to folder"></select>
+    <button id="multi-move-button" class="small-button" data-tooltip="Move selected bookmarks to the chosen folder">Move</button>
+    <label class="visually-hidden" for="multi-tags-input">Tags to add to selected bookmarks</label>
+    <input id="multi-tags-input" type="text" placeholder="Tags, comma-separated" aria-label="Tags to add to selected bookmarks" />
+    <button id="multi-add-tags-button" class="small-button" data-tooltip="Add these tags to selected bookmarks">Add tags</button>
+    <button id="multi-delete-button" class="small-button" data-tooltip="Move selected bookmarks to Trash">Move to Trash</button>
     <button id="multi-close-button" data-tooltip="Close selection mode">Close</button>
+    <span id="multi-action-status" role="status" aria-live="polite"></span>
   </div>
   
   <!-- Settings Modal -->
@@ -228,6 +283,7 @@
            <div class="settings-section-body">
              <div class="settings-option-toolbar">
                <input type="search" id="theme-search-input" class="settings-input" placeholder="Filter themes..." aria-label="Filter themes" />
+             <span class="settings-option-count" data-option-label="themes" aria-live="polite"></span>
                <button id="random-theme-button" type="button" class="settings-random-btn" title="Randomize theme">🎲 Random</button>
              </div>
              <div class="settings-grid">
@@ -527,6 +583,7 @@
           <div class="settings-section-body">
             <div class="settings-option-toolbar">
               <input type="search" id="font-search-input" class="settings-input" placeholder="Filter fonts..." aria-label="Filter fonts" />
+            <span class="settings-option-count" data-option-label="fonts" aria-live="polite"></span>
               <button id="random-font-button" type="button" class="settings-random-btn" title="Randomize font">🎲 Random</button>
             </div>
             <div class="settings-grid">
@@ -782,7 +839,7 @@
         <!-- Font Size Selection -->
         <div class="settings-section settings-section-font-size">
           <h3 class="settings-section-header">📏 Font Size <button type="button" class="settings-collapse-toggle" aria-label="Toggle section">&blacktriangledown;</button></h3>
-          <p class="settings-current-choice" role="status" aria-live="polite">Selected: <strong id="settings-current-font-size">20px</strong><span id="settings-font-size-range" class="settings-option-range">Available: 14-24 px</span></p>
+          <p class="settings-current-choice" role="status" aria-live="polite">Selected: <strong id="settings-current-font-size">20px</strong><span id="settings-font-size-range" class="settings-option-range">Presets: 14-30 px</span></p>
           <div class="settings-section-body">
             <div class="settings-option-toolbar">
               <input type="search" id="font-size-search-input" class="settings-input" placeholder="Filter sizes (e.g. 18)..." aria-label="Filter font sizes" />
@@ -819,6 +876,40 @@
               <div class="font-size-preview font-size-24-preview">Aa</div>
               <span>24px</span>
             </label>
+            <label class="settings-option">
+              <input type="radio" name="fontSize" value="26" />
+              <div class="font-size-preview font-size-26-preview">Aa</div>
+              <span>26px</span>
+            </label>
+            <label class="settings-option">
+              <input type="radio" name="fontSize" value="28" />
+              <div class="font-size-preview font-size-28-preview">Aa</div>
+              <span>28px</span>
+            </label>
+            <label class="settings-option">
+              <input type="radio" name="fontSize" value="30" />
+              <div class="font-size-preview font-size-30-preview">Aa</div>
+              <span>30px</span>
+            </label>
+          </div>
+          <div class="settings-font-size-custom">
+            <label for="custom-font-size-input">Custom size</label>
+            <div class="settings-font-size-custom-controls">
+              <input
+                type="number"
+                id="custom-font-size-input"
+                class="settings-input"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                aria-describedby="custom-font-size-help custom-font-size-status"
+                placeholder="e.g. 17.5"
+              />
+              <span aria-hidden="true">px</span>
+              <button type="button" id="apply-custom-font-size-button" class="settings-button">Apply</button>
+            </div>
+            <small id="custom-font-size-help" class="settings-hint">Any positive pixel size is allowed; decimals are supported.</small>
+            <small id="custom-font-size-status" class="settings-field-error" role="status" aria-live="polite"></small>
           </div>
           </div>
         </div>
@@ -826,6 +917,35 @@
         </div>
 
          <div class="settings-tab-panel" id="settings-panel-layout" role="tabpanel" aria-labelledby="settings-tab-layout" data-tab-panel="layout">
+
+         <div class="settings-section settings-section-new-tab-redirect">
+          <h3 class="settings-section-header">↗️ New Tab Website</h3>
+          <div class="settings-section-body">
+            <label class="settings-quicklink-new-tab" for="new-tab-redirect-enabled">
+              <input type="checkbox" id="new-tab-redirect-enabled" />
+              Open a website instead of Hello Stitch in new tabs
+            </label>
+            <div class="settings-field">
+              <label for="new-tab-redirect-bookmark">Choose a saved bookmark</label>
+              <select id="new-tab-redirect-bookmark" class="settings-input" aria-label="Choose a saved bookmark" disabled>
+                <option value="">Select a bookmark...</option>
+              </select>
+              <label for="new-tab-redirect-url">Or enter a website URL</label>
+              <input
+                type="text"
+                id="new-tab-redirect-url"
+                class="settings-input"
+                placeholder="chatgpt.com"
+                inputmode="url"
+                autocomplete="url"
+                aria-describedby="new-tab-redirect-help new-tab-redirect-status"
+                disabled
+              />
+              <small id="new-tab-redirect-status" class="settings-field-error" role="status" aria-live="polite"></small>
+            </div>
+            <p id="new-tab-redirect-help" class="settings-hint">Choose a saved bookmark or enter a website such as chatgpt.com. Only HTTP and HTTPS addresses are allowed. This setting stays on this device. To return to Hello Stitch later, open the extension's toolbar menu and choose Open Hello Stitch, then turn this option off.</p>
+          </div>
+         </div>
 
          <div class="settings-section settings-section-work-mode">
           <h3 class="settings-section-header">💼 Work Mode</h3>
@@ -889,7 +1009,7 @@
                  <option value="manual">Manual (drag to reorder)</option>
                </select>
              </div>
-             <p class="settings-hint">Choose how bookmarks are ordered in each folder.</p>
+             <p class="settings-hint">In Manual mode, drag bookmarks to reorder them and drag folder headings to reorder columns in Hello Stitch. Column order is local and does not change Chrome’s folders.</p>
            </div>
          </div>
 
@@ -902,13 +1022,13 @@
                 <button type="button" id="settings-collapse-all-button" class="settings-button" data-tooltip="Collapse all folders">📁 Collapse All</button>
                 <button type="button" id="settings-expand-all-button" class="settings-button" data-tooltip="Expand all folders">📂 Expand All</button>
                 <button type="button" id="settings-reset-layout-button" class="settings-button" data-tooltip="Reset column layout">🔄 Reset Layout</button>
-                <button type="button" id="settings-compact-mode-button" class="settings-button" data-tooltip="Toggle compact mode">📦 Compact Mode</button>
+                <button type="button" id="settings-compact-mode-button" class="settings-button" aria-pressed="false" data-tooltip="Toggle compact mode">📦 Compact Mode</button>
               </div>
             </div>
             <div class="settings-action-group">
               <h4>Tools</h4>
               <div class="settings-grid settings-action-grid-tools">
-                <button type="button" id="settings-analytics-button" class="settings-button" data-tooltip="View bookmark analytics">📊 Analytics</button>
+                <button type="button" id="settings-analytics-button" class="settings-button" aria-haspopup="dialog" aria-controls="analytics-modal" data-tooltip="View bookmark analytics">📊 Analytics</button>
                 <button type="button" id="settings-reload-button" class="settings-button" data-tooltip="Reload bookmarks from Chrome">🔄 Reload Bookmarks</button>
                 <button type="button" id="settings-close-opened-tabs-button" class="settings-button" data-tooltip="Close tabs opened from selected bookmarks">✕ Close Opened Bookmark Tabs</button>
               </div>
@@ -975,10 +1095,11 @@
                  <div class="settings-backup-grid">
                    <section class="settings-backup-group" aria-labelledby="settings-bookmarks-backup-title">
                      <h4 id="settings-bookmarks-backup-title">🔖 Bookmarks only</h4>
-                     <p class="settings-hint">Export folders and bookmarks, or import a backup as a merge. Imports add missing bookmarks and update matching titles; they do not delete existing bookmarks.</p>
+                     <p class="settings-hint">Export standard HTML for browser compatibility or JSON for Hello Stitch. Import either as a merge; imports add missing bookmarks and update matching titles without deleting existing bookmarks.</p>
                      <div class="settings-data-actions">
-                       <button type="button" id="settings-export-button" class="settings-button" data-tooltip="Export a versioned bookmark-only backup">📤 Export Bookmarks</button>
-                       <button type="button" id="settings-import-button" class="settings-button" data-tooltip="Preview and merge a bookmark backup">📥 Import Bookmarks</button>
+                       <button type="button" id="settings-export-button" class="settings-button" data-tooltip="Export a versioned bookmark-only JSON backup">📤 Export JSON</button>
+                       <button type="button" id="settings-export-html-button" class="settings-button settings-button-secondary" data-tooltip="Export browser-compatible bookmark HTML">🌐 Export HTML</button>
+                       <button type="button" id="settings-import-button" class="settings-button" data-tooltip="Preview and merge a JSON or HTML bookmark file">📥 Import JSON / HTML</button>
                      </div>
                    </section>
                    <section class="settings-backup-group settings-backup-group-full" aria-labelledby="settings-full-backup-title">
@@ -990,8 +1111,36 @@
                      </div>
                    </section>
                  </div>
-                 <input type="file" id="settings-import-file" accept=".json,application/json" hidden />
+                 <section class="settings-backup-group settings-sync-group" aria-labelledby="settings-sync-title">
+                   <h4 id="settings-sync-title">🔄 Sync & automatic backups</h4>
+                   <p class="settings-hint">Sync appearance, layout, quick links, sort settings, and pinned URLs through your browser account. Bookmarks themselves are managed by your browser; tags, search history, Trash, Analytics data, Work Mode folder IDs, privacy permissions, and the selected bookmark folder stay on this device.</p>
+                   <label class="settings-sync-toggle" for="settings-sync-enabled">
+                     <input type="checkbox" id="settings-sync-enabled" disabled />
+                     Sync settings and pins across devices
+                   </label>
+                   <p id="settings-sync-status" class="settings-hint" role="status" aria-live="polite">Checking browser sync…</p>
+                   <p class="settings-hint">Automatic recovery backups of these preferences are stored locally and keep the 5 latest distinct versions. Use Full Backup for bookmarks and the other extension settings; it does not include these snapshots.</p>
+                   <div class="settings-data-actions">
+                     <button type="button" id="settings-backup-now" class="settings-button" disabled>Create backup now</button>
+                     <label class="visually-hidden" for="settings-backup-select">Choose a local settings backup</label>
+                     <select id="settings-backup-select" class="settings-input" disabled>
+                       <option value="">No automatic backups yet</option>
+                     </select>
+                     <button type="button" id="settings-restore-backup" class="settings-button settings-button-secondary" disabled>Restore selected backup</button>
+                   </div>
+                 </section>
+                 <input type="file" id="settings-import-file" accept=".json,.html,.htm,application/json,text/html" hidden />
                </div>
+           </div>
+           <div class="settings-section settings-section-trash">
+             <h3 class="settings-section-header">🗑️ Bookmark Trash</h3>
+             <div class="settings-section-body">
+               <p class="settings-hint">Deleted bookmarks stay here until you restore them or permanently delete them. Trash is stored on this device.</p>
+               <p id="bookmark-trash-count" class="settings-hint" aria-live="polite">0 items</p>
+               <div id="bookmark-trash-list" class="bookmark-trash-list" aria-live="polite"></div>
+               <p id="bookmark-trash-status" class="settings-hint" role="status" aria-live="polite"></p>
+               <button type="button" id="bookmark-trash-empty" class="settings-button settings-button-secondary">Empty Trash</button>
+             </div>
            </div>
            <div class="settings-section settings-section-feedback">
              <h3 class="settings-section-header">💬 About & Feedback</h3>
@@ -1042,6 +1191,11 @@
         <button id="features-close" class="features-close-btn" data-tooltip="Close">&times;</button>
       </div>
       <div class="features-content">
+        <div class="features-search">
+          <label class="visually-hidden" for="features-search-input">Filter features</label>
+          <input type="search" id="features-search-input" placeholder="Find a feature..." aria-label="Find a feature" />
+          <p id="features-search-status" class="features-search-status" role="status" aria-live="polite"></p>
+        </div>
         <section class="feature-previews" aria-label="Feature previews">
           <div class="feature-previews-heading">
             <h3>See it in action</h3>
@@ -1053,7 +1207,7 @@
               <div class="feature-preview-search" aria-hidden="true">⌕ <span>design</span></div>
               <div class="feature-preview-bookmark" aria-hidden="true"><span>📁 Design</span><strong>Design inspiration</strong><span>🔖</span></div>
               <div class="feature-preview-bookmark" aria-hidden="true"><span>📁 Design</span><strong>Product design guide</strong><span>↗</span></div>
-              <p>Search, filter folders, and spot matching titles.</p>
+              <p>Press Ctrl+K or Cmd+K to find bookmarks by title, URL, tag, or note.</p>
             </article>
             <article class="feature-preview-card">
               <h4>Focus with Work Mode</h4>
@@ -1078,14 +1232,14 @@
           <div class="feature-item">
             <span class="feature-icon">🎨</span>
             <div class="feature-text">
-              <h4>56 Themes</h4>
+              <h4>57 Themes</h4>
                 <p>Choose from themes including Matrix, Ocean, Sunset, Forest, Midnight, Aurora, and more.</p>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🔤</span>
             <div class="feature-text">
-              <h4>48 Font Options</h4>
+              <h4>49 Font Options</h4>
                 <p>Choose from fonts including Fredoka, Poppins, Roboto, and more.</p>
             </div>
           </div>
@@ -1106,7 +1260,7 @@
           <div class="feature-item">
             <span class="feature-icon">🏷️</span>
             <div class="feature-text">
-              <h4>AI Auto-Tagging</h4>
+              <h4>Smart Auto-Tagging</h4>
               <p>Bookmarks are automatically categorized using local URL and title patterns, such as Development, Video, and Social.</p>
             </div>
           </div>
@@ -1135,14 +1289,14 @@
             <span class="feature-icon">📋</span>
             <div class="feature-text">
               <h4>Multi-Select</h4>
-              <p>Select multiple bookmarks and open them all at once with Ctrl+A.</p>
+              <p>Select bookmarks with Ctrl+A, then press Enter to open them. Opening more than 10 bookmarks asks for confirmation.</p>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🔍</span>
             <div class="feature-text">
               <h4>Search</h4>
-              <p>Search bookmark titles and filter each folder by title, URL, or tag.</p>
+              <p>Open the global search with Ctrl+K or Cmd+K, or filter folders by title, URL, tag, or note.</p>
             </div>
           </div>
           <div class="feature-item">
@@ -1180,22 +1334,24 @@
               <p>Automatically detects and highlights duplicate bookmarks.</p>
             </div>
           </div>
+          <p id="features-empty-state" class="features-empty-state" hidden>No features match that search.</p>
         </div>
       </div>
     </div>
   </div>
   
-  <div id="notes-modal">
+  <div id="notes-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="notes-title">
     <div class="notes-container">
       <div class="notes-header">
-        <h2>📝 Bookmark Notes</h2>
+        <h2 id="notes-title">📝 Bookmark Notes</h2>
         <button id="notes-close" class="notes-close-btn" data-tooltip="Close">&times;</button>
       </div>
       <div class="notes-content">
         <div class="notes-bookmark-info">
           <a id="notes-bookmark-link" href="#" target="_blank" rel="noopener"></a>
         </div>
-        <textarea id="notes-textarea" placeholder="Add your notes here..." rows="8"></textarea>
+        <textarea id="notes-textarea" aria-label="Notes for this bookmark" placeholder="Add your notes here..." rows="8"></textarea>
+        <p id="notes-status" role="status" aria-live="polite"></p>
         <div class="notes-footer">
           <button id="notes-save" class="notes-save-btn" data-tooltip="Save note">💾 Save Note</button>
           <button id="notes-delete" class="notes-delete-btn" data-tooltip="Delete note">🗑️ Delete</button>
@@ -1265,7 +1421,28 @@
           <h3>📅 Oldest Bookmarks</h3>
           <div id="analytics-oldest" class="analytics-list"></div>
         </div>
-        <p class="analytics-note">Link health checks URL format and duplicates. It does not contact websites to test whether they are online.</p>
+        <div class="analytics-section">
+          <h3>🕰 Forgotten Bookmarks</h3>
+          <p class="analytics-note">Shows bookmarks saved at least 90 days ago with no recorded browser-history visit in the last 90 days. History stays on this device. If browser history was cleared, a bookmark may appear here even if you previously opened it.</p>
+          <div id="analytics-forgotten-list" class="analytics-list"></div>
+        </div>
+        <div class="analytics-section">
+          <h3>🧹 Duplicate Bookmarks</h3>
+          <p class="analytics-note">Review matching URLs and remove individual copies. The last remaining copy is never offered for removal here.</p>
+          <div id="analytics-duplicate-list" class="analytics-list"></div>
+        </div>
+        <div class="analytics-section">
+          <h3>🌐 Optional Online Check</h3>
+          <p class="analytics-note">Only runs when you start it. Sends cookie-free HEAD requests to public HTTP(S) bookmark URLs, including their paths and query strings; sites can see your IP address. Private/local addresses are skipped. The browser asks for access to those sites, and granted access remains until revoked in extension settings. The last results and check time are saved locally on this device. A failed request may mean a site blocked the check, not that the link is dead.</p>
+          <div class="analytics-link-check-actions">
+            <button type="button" id="analytics-check-links" class="settings-button">Check Online Links</button>
+            <button type="button" id="analytics-cancel-link-check" class="settings-button settings-button-secondary" hidden>Stop Check</button>
+            <span id="analytics-link-check-status" role="status" aria-live="polite"></span>
+          </div>
+          <p id="analytics-link-check-last-run" class="analytics-note" aria-live="polite"></p>
+          <div id="analytics-link-check-results" class="analytics-list"></div>
+        </div>
+        <p class="analytics-note">The built-in health score covers URL format and duplicates. Online checks are separate and optional.</p>
       </div>
     </div>
   </div>

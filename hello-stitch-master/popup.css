@@ -1,0 +1,226 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  background: #f7f8fa;
+  color: #17212b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 340px;
+  margin: 0;
+  background: #f7f8fa;
+}
+
+main {
+  padding: 18px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.current-page {
+  overflow: hidden;
+  margin: 0 0 12px;
+  color: #5a6672;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+form {
+  display: grid;
+  gap: 7px;
+}
+
+label {
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+input,
+select {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 9px;
+  border: 1px solid #c8d0d8;
+  border-radius: 6px;
+  background: #fff;
+  color: #17212b;
+  font: inherit;
+  font-size: 13px;
+}
+
+small {
+  color: #5a6672;
+  font-size: 11px;
+}
+
+.session-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #c8d0d8;
+}
+
+.session-section > summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.session-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.session-section > summary::after {
+  content: "+";
+  float: right;
+  color: #5a6672;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.session-section[open] > summary::after {
+  content: "−";
+}
+
+.session-controls {
+  display: grid;
+  gap: 7px;
+  padding-top: 4px;
+}
+
+.session-section form {
+  display: grid;
+  gap: 7px;
+}
+
+.session-help {
+  margin: 0;
+  color: #5a6672;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+button {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #16794a;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.open-hello-stitch:focus-visible,
+.session-section > summary:focus-visible {
+  outline: 3px solid #61a8ff;
+  outline-offset: 2px;
+}
+
+.open-hello-stitch {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 5px 8px;
+  border: 1px solid #c8d0d8;
+  border-radius: 999px;
+  color: #16794a;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.open-hello-stitch:hover {
+  background: #e8f4ed;
+}
+
+#save-status {
+  min-height: 18px;
+  margin: 0;
+  font-size: 12px;
+}
+
+#session-status {
+  min-height: 18px;
+  margin: 0;
+  font-size: 12px;
+}
+
+footer {
+  margin-top: 14px;
+  color: #5a6672;
+  font-size: 11px;
+}
+
+kbd {
+  padding: 1px 4px;
+  border: 1px solid #c8d0d8;
+  border-radius: 3px;
+  background: #fff;
+  color: #17212b;
+  font: inherit;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  body {
+    background: #1c232b;
+    color: #e8edf2;
+  }
+
+  .current-page,
+  small,
+  .session-help,
+  footer {
+    color: #b3bec8;
+  }
+
+  .session-section {
+    border-color: #4a5662;
+  }
+
+  .session-section > summary::after {
+    color: #b3bec8;
+  }
+
+  .open-hello-stitch {
+    border-color: #4a5662;
+    color: #8fe0b0;
+  }
+
+  .open-hello-stitch:hover {
+    background: #263a31;
+  }
+
+  input,
+  select,
+  kbd {
+    border-color: #4a5662;
+    background: #29323b;
+    color: #e8edf2;
+  }
+}

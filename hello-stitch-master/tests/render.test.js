@@ -26,6 +26,24 @@ assert.deepStrictEqual(
   ["second", "first", "third"]
 );
 
+const folderIds = ["work", "personal", "reading"];
+const folderMove = context.window.performFolderColumnMove(folderIds, "work", "personal", true);
+assert.strictEqual(folderMove.moved, true);
+assert.deepStrictEqual(folderMove.order, ["personal", "work", "reading"]);
+assert.deepStrictEqual(folderIds, ["work", "personal", "reading"]);
+assert.strictEqual(
+  context.window.performFolderColumnMove(folderIds, "personal", "personal", false).moved,
+  false
+);
+assert.strictEqual(
+  context.window.performFolderColumnMove(folderIds, "work", "personal", false).moved,
+  false
+);
+assert.strictEqual(
+  context.window.performFolderColumnMove(folderIds, "missing", "personal", true).moved,
+  false
+);
+
 const createNode = (type) => ({
   type,
   children: [],

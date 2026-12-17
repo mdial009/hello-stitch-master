@@ -38,6 +38,24 @@
   border-radius: 8px;
 }
 
+.column-summary[draggable="true"] {
+  cursor: grab;
+}
+
+.column-summary[draggable="true"]:active {
+  cursor: grabbing;
+}
+
+.dynamic-column.column-dragging {
+  opacity: 0.55;
+}
+
+.dynamic-column.column-drop-target {
+  outline: 2px dashed #ff9900;
+  outline-offset: 3px;
+  background-color: rgba(255, 153, 0, 0.08);
+}
+
 @font-face {
   font-family: 'Buka Bird';
   src: url('Buka Bird.ttf') format('truetype');
@@ -183,6 +201,8 @@ body.theme-forest .spinner {
   gap: 0.5rem;
   padding: 0.5rem;
   width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
   box-sizing: border-box;
   min-height: 60vh;
 }
@@ -616,6 +636,42 @@ div.column {
   margin-top: 0.5rem;
   flex-wrap: wrap;
   justify-content: center;
+}
+
+.home-tools-disclosure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.home-tools-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.3rem 0.7rem;
+  color: #ff9900;
+  border: 1px solid rgba(255, 153, 0, 0.55);
+  border-radius: 5px;
+  font-size: 0.85rem;
+}
+
+.home-tools-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.home-tools-disclosure > summary::after {
+  content: "+";
+  margin-left: 0.45rem;
+}
+
+.home-tools-disclosure[open] > summary::after {
+  content: "−";
+}
+
+.home-tools-disclosure > summary:hover,
+.home-tools-disclosure > summary:focus-visible {
+  background: rgba(255, 153, 0, 0.12);
 }
 
 .search-enhancement-btn {
@@ -1244,90 +1300,26 @@ div.column {
 
 /* Pin Button */
 .pin-btn {
-  background: transparent;
-  border: none;
-  color: #ff9900;
-  font-size: 1.2em;
-}
-
-.pin-btn:hover {
-  background: rgba(255, 153, 0, 0.2);
   color: #ff9900;
 }
 
-.pin-btn.pinned {
-  color: #ffd700;
-}
-
-.pin-btn.pinned:hover {
-  background: rgba(255, 215, 0, 0.2);
-  color: #ffd700;
+.pin-btn.pinned .bookmark-action-icon {
+  fill: currentColor;
 }
 
 /* Copy URL Button */
 .copy-url-btn {
-  background: #222;
   color: #ff9900;
-  border: 1px solid #ff9900;
-  border-radius: 4px;
-  font-size: 14px;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.copy-url-btn:hover {
-  background: #ff9900;
-  color: #222;
 }
 
 /* Edit Button */
 .edit-bookmark-btn {
-  background: #222;
   color: #ffd700;
-  border: 1px solid #ffd700;
-  border-radius: 4px;
-  font-size: 14px;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.edit-bookmark-btn:hover {
-  background: #ffd700;
-  color: #222;
 }
 
 /* Delete Button */
 .delete-bookmark-btn {
-  background: #222;
   color: #ff5555;
-  border: 1px solid #ff5555;
-  border-radius: 4px;
-  font-size: 14px;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.delete-bookmark-btn:hover {
-  background: #ff5555;
-  color: #222;
 }
 
 .column-summary {
@@ -1895,9 +1887,63 @@ body.theme-cyberpunk #settings-button:hover {
 
 .bookmark-checkbox {
   accent-color: #ff9900;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.bookmark-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.bookmark-actions > button,
+.bookmark-select-wrapper {
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.bookmark-actions > button {
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: #ff9900;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bookmark-actions > button:hover {
+  background: rgba(255, 153, 0, 0.14);
+  border-color: currentColor;
+}
+
+.bookmark-actions > button:focus-visible {
+  outline: 2px solid #61a8ff;
+  outline-offset: 2px;
+}
+
+.bookmark-action-icon {
   width: 18px;
   height: 18px;
-  cursor: pointer;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.bookmark-select-wrapper {
+  border-radius: 8px;
 }
 
 .bookmark-item {
@@ -2045,12 +2091,15 @@ body.theme-cyberpunk #settings-button:hover {
   bottom: 0;
   left: 0;
   right: 0;
-  height: 60px;
+  min-height: 60px;
+  height: auto;
   background: linear-gradient(to top, rgba(24,24,24,0.95), rgba(24,24,24,0.85));
   border-top: 2px solid #ff9900;
   padding: 0.8rem 1.5rem;
   gap: 1rem;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   z-index: 998;
   box-shadow: 0 -2px 8px rgba(0,0,0,0.3);
 }
@@ -2072,6 +2121,79 @@ body.theme-cyberpunk #settings-button:hover {
 
 #multi-open-button:hover,
 #multi-close-button:hover {
+  background: #ff9900;
+  color: #181818;
+}
+
+#multi-open-bar select,
+#multi-open-bar input {
+  min-width: 130px;
+  max-width: 220px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid #ff9900;
+  border-radius: 5px;
+  background: #181818;
+  color: #ff9900;
+  font: inherit;
+}
+
+#multi-open-bar input {
+  width: 180px;
+}
+
+#multi-delete-button {
+  border-color: #e05b5b;
+  color: #ff9a9a;
+}
+
+#multi-delete-button:hover {
+  background: #e05b5b;
+  color: #181818;
+}
+
+#multi-action-status {
+  font-size: 0.8rem;
+}
+
+.bookmark-undo-toast {
+  position: fixed;
+  z-index: 11000;
+  left: 50%;
+  bottom: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.65rem 0.85rem;
+  transform: translateX(-50%);
+  border: 1px solid #ff9900;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.bookmark-undo-toast[hidden] {
+  display: none !important;
+}
+
+.bookmark-undo-toast span {
+  overflow-wrap: anywhere;
+}
+
+#bookmark-undo-action {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #ff9900;
+  border-radius: 5px;
+  background: transparent;
+  color: #ff9900;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#bookmark-undo-action:hover,
+#bookmark-undo-action:focus-visible {
   background: #ff9900;
   color: #181818;
 }
@@ -2303,15 +2425,6 @@ body.theme-matrix .instagram-btn:hover, body.theme-matrix .facebook-btn:hover { 
 body.theme-matrix .reddit-btn:hover, body.theme-matrix .twitch-btn:hover, body.theme-matrix .youtube-btn:hover { background: #00ff00; color: #000000; }
 
 /* Matrix theme - Search input */
-body.theme-matrix #search-input {
-  border-color: #00ff00;
-  background-color: #001100;
-  color: #00ff00;
-}
-body.theme-matrix #search-input::placeholder {
-  color: #00ff00;
-  opacity: 0.7;
-}
 
 /* Theme: Ocean (Blue/Teal) */
 body.theme-ocean {
@@ -2377,15 +2490,6 @@ body.theme-ocean .instagram-btn:hover, body.theme-ocean .facebook-btn:hover { ba
 body.theme-ocean .reddit-btn:hover, body.theme-ocean .twitch-btn:hover, body.theme-ocean .youtube-btn:hover { background: #00bfff; color: #001a2b; }
 
 /* Ocean theme - Search input */
-body.theme-ocean #search-input {
-  border-color: #00bfff;
-  background-color: #002244;
-  color: #00bfff;
-}
-body.theme-ocean #search-input::placeholder {
-  color: #00bfff;
-  opacity: 0.7;
-}
 
 /* Theme: Sunset (Orange/Pink) */
 body.theme-sunset {
@@ -2451,15 +2555,6 @@ body.theme-sunset .instagram-btn:hover, body.theme-sunset .facebook-btn:hover { 
 body.theme-sunset .reddit-btn:hover, body.theme-sunset .twitch-btn:hover, body.theme-sunset .youtube-btn:hover { background: #ff6b6b; color: #2d1b1b; }
 
 /* Sunset theme - Search input */
-body.theme-sunset #search-input {
-  border-color: #ff6b6b;
-  background-color: #3d2020;
-  color: #ff6b6b;
-}
-body.theme-sunset #search-input::placeholder {
-  color: #ff6b6b;
-  opacity: 0.7;
-}
 
 /* Theme: Forest (Green/Brown) */
 body.theme-forest {
@@ -2546,15 +2641,6 @@ body.theme-forest .theme-select:hover {
 }
 
 /* Forest theme - Search input */
-body.theme-forest #search-input {
-  border-color: #7cfc00;
-  background-color: #1a2e1a;
-  color: #7cfc00;
-}
-body.theme-forest #search-input::placeholder {
-  color: #7cfc00;
-  opacity: 0.7;
-}
 
 /* Theme: Midnight (Dark Blue/Purple) */
 body.theme-midnight { background: linear-gradient(135deg, #0d0d1a 0%, #1a1a2e 50%, #0d0d1a 100%); background-attachment: fixed; }
@@ -2597,8 +2683,6 @@ body.theme-midnight .reddit-btn, body.theme-midnight .twitch-btn, body.theme-mid
 body.theme-midnight .instagram-btn, body.theme-midnight .facebook-btn { border-color: #6c5ce7; color: #6c5ce7; background: #1a1a2e; }
 body.theme-midnight .instagram-btn:hover, body.theme-midnight .facebook-btn:hover { background: #6c5ce7; color: #0d0d1a; }
 body.theme-midnight .reddit-btn:hover, body.theme-midnight .twitch-btn:hover, body.theme-midnight .youtube-btn:hover { background: #6c5ce7; color: #0d0d1a; }
-body.theme-midnight #search-input { border-color: #6c5ce7; background-color: #1a1a2e; color: #6c5ce7; }
-body.theme-midnight #search-input::placeholder { color: #6c5ce7; opacity: 0.7; }
 body.theme-midnight .subfolder-header { color: #a29bfe; background: rgba(108, 92, 231, 0.1); border-left-color: #a29bfe; }
 body.theme-midnight summary.filter-folder-summary { border-color: #6c5ce7; background: #1a1a2e; color: #6c5ce7; }
 body.theme-midnight summary.filter-folder-summary:hover, body.theme-midnight summary.filter-folder-summary:focus { background: #6c5ce7; color: #0d0d1a; }
@@ -2617,8 +2701,6 @@ body.theme-midnight .grok-btn { background-color: #1a1a2e; color: #6c5ce7; borde
 body.theme-midnight .grok-btn:hover { background-color: #6c5ce7; color: #0d0d1a; }
 body.theme-midnight .reddit-btn, body.theme-midnight .twitch-btn, body.theme-midnight .youtube-btn { border-color: #6c5ce7; color: #6c5ce7; background: #1a1a2e; }
 body.theme-midnight .reddit-btn:hover, body.theme-midnight .twitch-btn:hover, body.theme-midnight .youtube-btn:hover { background: #6c5ce7; color: #0d0d1a; }
-body.theme-midnight #search-input { border-color: #6c5ce7; background-color: #1a1a2e; color: #6c5ce7; }
-body.theme-midnight #search-input::placeholder { color: #6c5ce7; opacity: 0.7; }
 body.theme-midnight .subfolder-header { color: #a29bfe; background: rgba(108, 92, 231, 0.1); border-left-color: #a29bfe; }
 body.theme-midnight summary.filter-folder-summary { border-color: #6c5ce7; background: #1a1a2e; color: #6c5ce7; }
 body.theme-midnight summary.filter-folder-summary:hover, body.theme-midnight summary.filter-folder-summary:focus { background: #6c5ce7; color: #0d0d1a; }
@@ -2671,8 +2753,6 @@ body.theme-aurora .reddit-btn, body.theme-aurora .twitch-btn, body.theme-aurora 
 body.theme-aurora .instagram-btn, body.theme-aurora .facebook-btn { border-color: #00ff9f; color: #00ff9f; background: #0a0a12; }
 body.theme-aurora .instagram-btn:hover, body.theme-aurora .facebook-btn:hover { background: #00ff9f; color: #0a0a12; }
 body.theme-aurora .reddit-btn:hover, body.theme-aurora .twitch-btn:hover, body.theme-aurora .youtube-btn:hover { background: #00ff9f; color: #0a0a12; }
-body.theme-aurora #search-input { border-color: #00ff9f; background-color: #0a0a12; color: #00ff9f; }
-body.theme-aurora #search-input::placeholder { color: #00ff9f; opacity: 0.7; }
 body.theme-aurora .subfolder-header { color: #ff00ff; background: rgba(255, 0, 255, 0.1); border-left-color: #ff00ff; }
 body.theme-aurora summary.filter-folder-summary { border-color: #00ff9f; background: #0a0a12; color: #00ff9f; }
 body.theme-aurora summary.filter-folder-summary:hover, body.theme-aurora summary.filter-folder-summary:focus { background: #00ff9f; color: #0a0a12; }
@@ -2725,8 +2805,6 @@ body.theme-rose .reddit-btn, body.theme-rose .twitch-btn, body.theme-rose .youtu
 body.theme-rose .instagram-btn, body.theme-rose .facebook-btn { border-color: #ff6b9d; color: #ff6b9d; background: #2d1520; }
 body.theme-rose .instagram-btn:hover, body.theme-rose .facebook-btn:hover { background: #ff6b9d; color: #1a0a10; }
 body.theme-rose .reddit-btn:hover, body.theme-rose .twitch-btn:hover, body.theme-rose .youtube-btn:hover { background: #ff6b9d; color: #1a0a10; }
-body.theme-rose #search-input { border-color: #ff6b9d; background-color: #2d1520; color: #ff6b9d; }
-body.theme-rose #search-input::placeholder { color: #ff6b9d; opacity: 0.7; }
 body.theme-rose .subfolder-header { color: #ffc2d1; background: rgba(255, 107, 157, 0.1); border-left-color: #ffc2d1; }
 body.theme-rose summary.filter-folder-summary { border-color: #ff6b9d; background: #2d1520; color: #ff6b9d; }
 body.theme-rose summary.filter-folder-summary:hover, body.theme-rose summary.filter-folder-summary:focus { background: #ff6b9d; color: #1a0a10; }
@@ -2779,8 +2857,6 @@ body.theme-lemon .reddit-btn, body.theme-lemon .twitch-btn, body.theme-lemon .yo
 body.theme-lemon .instagram-btn, body.theme-lemon .facebook-btn { border-color: #fff200; color: #fff200; background: #2d2d15; }
 body.theme-lemon .instagram-btn:hover, body.theme-lemon .facebook-btn:hover { background: #fff200; color: #1a1a0a; }
 body.theme-lemon .reddit-btn:hover, body.theme-lemon .twitch-btn:hover, body.theme-lemon .youtube-btn:hover { background: #fff200; color: #1a1a0a; }
-body.theme-lemon #search-input { border-color: #fff200; background-color: #2d2d15; color: #fff200; }
-body.theme-lemon #search-input::placeholder { color: #fff200; opacity: 0.7; }
 body.theme-lemon .subfolder-header { color: #adff2f; background: rgba(255, 242, 0, 0.1); border-left-color: #adff2f; }
 body.theme-lemon summary.filter-folder-summary { border-color: #fff200; background: #2d2d15; color: #fff200; }
 body.theme-lemon summary.filter-folder-summary:hover, body.theme-lemon summary.filter-folder-summary:focus { background: #fff200; color: #1a1a0a; }
@@ -2943,8 +3019,6 @@ body.theme-coral .reddit-btn, body.theme-coral .twitch-btn, body.theme-coral .yo
 body.theme-coral .instagram-btn, body.theme-coral .facebook-btn { border-color: #ff7f50; color: #ff7f50; background: #2d1a15; }
 body.theme-coral .instagram-btn:hover, body.theme-coral .facebook-btn:hover { background: #ff7f50; color: #1a0f0a; }
 body.theme-coral .reddit-btn:hover, body.theme-coral .twitch-btn:hover, body.theme-coral .youtube-btn:hover { background: #ff7f50; color: #1a0f0a; }
-body.theme-coral #search-input { border-color: #ff7f50; background-color: #2d1a15; color: #ff7f50; }
-body.theme-coral #search-input::placeholder { color: #ff7f50; opacity: 0.7; }
 body.theme-coral .subfolder-header { color: #ffa07a; background: rgba(255, 127, 80, 0.1); border-left-color: #ffa07a; }
 body.theme-coral summary.filter-folder-summary { border-color: #ff7f50; background: #2d1a15; color: #ff7f50; }
 body.theme-coral summary.filter-folder-summary:hover, body.theme-coral summary.filter-folder-summary:focus { background: #ff7f50; color: #1a0f0a; }
@@ -2975,8 +3049,6 @@ body.theme-lavender .reddit-btn, body.theme-lavender .twitch-btn, body.theme-lav
 body.theme-lavender .instagram-btn, body.theme-lavender .facebook-btn { border-color: #e6e6fa; color: #e6e6fa; background: #1a152d; }
 body.theme-lavender .instagram-btn:hover, body.theme-lavender .facebook-btn:hover { background: #e6e6fa; color: #0f0a1a; }
 body.theme-lavender .reddit-btn:hover, body.theme-lavender .twitch-btn:hover, body.theme-lavender .youtube-btn:hover { background: #e6e6fa; color: #0f0a1a; }
-body.theme-lavender #search-input { border-color: #e6e6fa; background-color: #1a152d; color: #e6e6fa; }
-body.theme-lavender #search-input::placeholder { color: #e6e6fa; opacity: 0.7; }
 body.theme-lavender .subfolder-header { color: #dda0dd; background: rgba(230, 230, 250, 0.1); border-left-color: #dda0dd; }
 body.theme-lavender summary.filter-folder-summary { border-color: #e6e6fa; background: #1a152d; color: #e6e6fa; }
 body.theme-lavender summary.filter-folder-summary:hover, body.theme-lavender summary.filter-folder-summary:focus { background: #e6e6fa; color: #0f0a1a; }
@@ -3007,8 +3079,6 @@ body.theme-nord .reddit-btn, body.theme-nord .twitch-btn, body.theme-nord .youtu
 body.theme-nord .instagram-btn, body.theme-nord .facebook-btn { border-color: #88c0d0; color: #88c0d0; background: #2e3440; }
 body.theme-nord .instagram-btn:hover, body.theme-nord .facebook-btn:hover { background: #88c0d0; color: #1a1f28; }
 body.theme-nord .reddit-btn:hover, body.theme-nord .twitch-btn:hover, body.theme-nord .youtube-btn:hover { background: #88c0d0; color: #1a1f28; }
-body.theme-nord #search-input { border-color: #88c0d0; background-color: #2e3440; color: #88c0d0; }
-body.theme-nord #search-input::placeholder { color: #88c0d0; opacity: 0.7; }
 body.theme-nord .subfolder-header { color: #81a1c1; background: rgba(136, 192, 208, 0.1); border-left-color: #81a1c1; }
 body.theme-nord summary.filter-folder-summary { border-color: #88c0d0; background: #2e3440; color: #88c0d0; }
 body.theme-nord summary.filter-folder-summary:hover, body.theme-nord summary.filter-folder-summary:focus { background: #88c0d0; color: #1a1f28; }
@@ -3039,8 +3109,6 @@ body.theme-dracula .reddit-btn, body.theme-dracula .twitch-btn, body.theme-dracu
 body.theme-dracula .instagram-btn, body.theme-dracula .facebook-btn { border-color: #bd93f9; color: #bd93f9; background: #1a1a2e; }
 body.theme-dracula .instagram-btn:hover, body.theme-dracula .facebook-btn:hover { background: #bd93f9; color: #0d0d12; }
 body.theme-dracula .reddit-btn:hover, body.theme-dracula .twitch-btn:hover, body.theme-dracula .youtube-btn:hover { background: #bd93f9; color: #0d0d12; }
-body.theme-dracula #search-input { border-color: #bd93f9; background-color: #1a1a2e; color: #bd93f9; }
-body.theme-dracula #search-input::placeholder { color: #bd93f9; opacity: 0.7; }
 body.theme-dracula .subfolder-header { color: #ff79c6; background: rgba(189, 147, 249, 0.1); border-left-color: #ff79c6; }
 body.theme-dracula summary.filter-folder-summary { border-color: #bd93f9; background: #1a1a2e; color: #bd93f9; }
 body.theme-dracula summary.filter-folder-summary:hover, body.theme-dracula summary.filter-folder-summary:focus { background: #bd93f9; color: #0d0d12; }
@@ -3071,8 +3139,6 @@ body.theme-monokai .reddit-btn, body.theme-monokai .twitch-btn, body.theme-monok
 body.theme-monokai .instagram-btn, body.theme-monokai .facebook-btn { border-color: #f92672; color: #f92672; background: #2d2a1f; }
 body.theme-monokai .instagram-btn:hover, body.theme-monokai .facebook-btn:hover { background: #f92672; color: #1a1710; }
 body.theme-monokai .reddit-btn:hover, body.theme-monokai .twitch-btn:hover, body.theme-monokai .youtube-btn:hover { background: #f92672; color: #1a1710; }
-body.theme-monokai #search-input { border-color: #f92672; background-color: #2d2a1f; color: #f92672; }
-body.theme-monokai #search-input::placeholder { color: #f92672; opacity: 0.7; }
 body.theme-monokai .subfolder-header { color: #a6e22e; background: rgba(249, 38, 114, 0.1); border-left-color: #a6e22e; }
 body.theme-monokai summary.filter-folder-summary { border-color: #f92672; background: #2d2a1f; color: #f92672; }
 body.theme-monokai summary.filter-folder-summary:hover, body.theme-monokai summary.filter-folder-summary:focus { background: #f92672; color: #1a1710; }
@@ -3103,8 +3169,6 @@ body.theme-cyberpunk .reddit-btn, body.theme-cyberpunk .twitch-btn, body.theme-c
 body.theme-cyberpunk .instagram-btn, body.theme-cyberpunk .facebook-btn { border-color: #ff00ff; color: #ff00ff; background: #12001f; }
 body.theme-cyberpunk .instagram-btn:hover, body.theme-cyberpunk .facebook-btn:hover { background: #ff00ff; color: #0a0012; }
 body.theme-cyberpunk .reddit-btn:hover, body.theme-cyberpunk .twitch-btn:hover, body.theme-cyberpunk .youtube-btn:hover { background: #ff00ff; color: #0a0012; }
-body.theme-cyberpunk #search-input { border-color: #ff00ff; background-color: #12001f; color: #ff00ff; }
-body.theme-cyberpunk #search-input::placeholder { color: #ff00ff; opacity: 0.7; }
 body.theme-cyberpunk .subfolder-header { color: #00ffff; background: rgba(0, 255, 255, 0.1); border-left-color: #00ffff; }
 body.theme-cyberpunk summary.filter-folder-summary { border-color: #ff00ff; background: #12001f; color: #ff00ff; }
 body.theme-cyberpunk summary.filter-folder-summary:hover, body.theme-cyberpunk summary.filter-folder-summary:focus { background: #ff00ff; color: #0a0012; }
@@ -3131,6 +3195,26 @@ body.theme-cyberpunk .filter-buttons details details { border-left-color: rgba(2
   background: #fff;
   padding: 1px;
   box-sizing: border-box;
+}
+
+img.quick-link-favicon:not([src]) {
+  display: none;
+}
+
+.quick-link-monogram {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .quick-links .search-button {
@@ -3209,6 +3293,13 @@ body.compact-mode .quick-link-favicon {
   margin-right: 4px;
 }
 
+body.compact-mode .quick-link-monogram {
+  width: 14px;
+  height: 14px;
+  flex-basis: 14px;
+  font-size: 0.65rem;
+}
+
 body.compact-mode .quick-links .search-button {
   min-width: 34px;
   max-width: 34px;
@@ -3252,20 +3343,52 @@ body.compact-mode .quick-links .search-button {
     flex-basis: 100%;
   }
 
+  #header {
+    box-sizing: border-box;
+    margin-top: 3.75rem;
+    padding: 0 12px;
+  }
+
+  #welcome {
+    font-size: clamp(1.25rem, 5.5vw, 1.65rem);
+    line-height: 1.2;
+    text-align: center;
+  }
+
   #search-container {
     flex-direction: column;
     align-items: stretch;
+    box-sizing: border-box;
+    padding: 0 12px;
   }
 
   .search-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
     width: 100%;
-    justify-content: center;
+    box-sizing: border-box;
   }
 
   #search-input {
+    grid-column: 1 / -1;
     width: 100%;
-    max-width: 100px;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+  }
 
+  #total-bookmark-count {
+    grid-column: 1;
+    margin-left: 0;
+  }
+
+  #bookmark-command-open {
+    grid-column: 2;
+    justify-self: end;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .quick-links {
@@ -3379,6 +3502,13 @@ body.compact-mode .quick-links .search-button {
   border: 1px solid #ff9900;
   color: #fff;
   border-radius: 4px;
+}
+
+#edit-tags-help {
+  display: block;
+  margin-top: -0.25rem;
+  color: #ccc;
+  font-size: 0.8rem;
 }
 
 #edit-modal .modal-footer {
@@ -3512,6 +3642,13 @@ body.compact-mode .quick-links .search-button {
   border-color: #ff9900;
 }
 
+#notes-status {
+  min-height: 1.2em;
+  margin: -0.5rem 0 0;
+  color: #ffb84d;
+  font-size: 0.9rem;
+}
+
 .notes-footer {
   display: flex;
   gap: 0.75rem;
@@ -3554,21 +3691,22 @@ body.compact-mode .quick-links .search-button {
 
 /* Notes button */
 .notes-btn {
-  background: transparent;
-  border: none;
   color: #888;
-  font-size: 1.1em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0.2em;
-}
-
-.notes-btn:hover {
-  color: #ff9900;
-  background: rgba(255, 153, 0, 0.15);
 }
 
 .notes-btn.has-note {
+  color: #ff9900;
+}
+
+.copy-url-btn.copied {
+  color: #45c486;
+}
+
+.delete-bookmark-btn:hover {
+  background: rgba(255, 85, 85, 0.16);
+}
+
+.notes-btn:hover {
   color: #ff9900;
 }
 
@@ -3644,11 +3782,12 @@ body.compact-mode .quick-links .search-button {
 
 .analytics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .analytics-card {
+  min-width: 0;
   background: #252532;
   border: 1px solid #444;
   border-radius: 8px;
@@ -3693,6 +3832,30 @@ body.compact-mode .quick-links .search-button {
 
 .analytics-health-card:hover {
   border-color: #66bb6a;
+}
+
+@media (max-width: 900px) {
+  .analytics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .analytics-health-card {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .analytics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics-card {
+    padding: 1rem 0.65rem;
+  }
+
+  .analytics-health-card {
+    grid-column: 1 / -1;
+  }
 }
 
 .analytics-section {
@@ -3770,6 +3933,54 @@ body.compact-mode .quick-links .search-button {
   margin-left: 1rem;
 }
 
+.analytics-forgotten-item {
+  gap: 0.75rem;
+}
+
+.analytics-forgotten-details {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.analytics-forgotten-title {
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.analytics-forgotten-location,
+.analytics-forgotten-meta {
+  overflow-wrap: anywhere;
+  color: #aaa;
+  font-size: 0.78rem;
+}
+
+.analytics-forgotten-open,
+.analytics-forgotten-toggle {
+  flex: 0 0 auto;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #6b5436;
+  border-radius: 6px;
+  background: rgba(255, 153, 0, 0.1);
+  color: #ffd18a;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.analytics-forgotten-open:hover,
+.analytics-forgotten-toggle:hover {
+  border-color: #ff9900;
+  background: rgba(255, 153, 0, 0.2);
+}
+
+.analytics-forgotten-toggle {
+  align-self: center;
+  margin: 0.35rem 0 0;
+}
+
 .analytics-empty {
   color: #666;
   font-style: italic;
@@ -3782,6 +3993,61 @@ body.compact-mode .quick-links .search-button {
   color: #aaa;
   font-size: 0.82rem;
   line-height: 1.5;
+}
+
+.analytics-duplicate-group + .analytics-duplicate-group {
+  margin-top: 1rem;
+}
+
+.analytics-duplicate-group h4 {
+  margin: 0 0 0.5rem;
+  color: #ddd;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.analytics-duplicate-remove {
+  flex: 0 0 auto;
+  border: 1px solid #a33;
+  border-radius: 5px;
+  padding: 0.35rem 0.6rem;
+  background: #351f24;
+  color: #ffb3b3;
+  cursor: pointer;
+}
+
+.analytics-duplicate-remove:hover:not(:disabled) {
+  background: #5a292f;
+}
+
+.analytics-duplicate-remove:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.analytics-link-check-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin: 0.8rem 0;
+}
+
+#analytics-link-check-status {
+  color: #bbb;
+  font-size: 0.85rem;
+}
+
+.analytics-link-result-reachable {
+  border-left: 3px solid #4caf50;
+}
+
+.analytics-link-result-dead {
+  border-left: 3px solid #f44336;
+}
+
+.analytics-link-result-uncertain {
+  border-left: 3px solid #ff9800;
 }
 
 /* Context Menu */
@@ -3934,6 +4200,7 @@ body.compact-mode .quick-links .search-button {
   width: 90%;
   max-height: 90vh;
   overflow-y: auto;
+  color-scheme: dark;
 }
 
 #workmode-modal h2 {
@@ -4013,6 +4280,55 @@ body.compact-mode .quick-links .search-button {
   font-size: 1rem;
   color: #ff9900;
   margin: 0 0 0.75rem 0;
+}
+
+.workmode-profile-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0.75rem;
+}
+
+#workmode-profile-select,
+#workmode-profile-theme,
+#workmode-profile-name {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0.35rem 0 0.75rem;
+  padding: 0.45rem;
+  border: 1px solid #666;
+  border-radius: 4px;
+  background: #222;
+  color: #fff;
+}
+
+#workmode-profile-name {
+  display: block;
+  width: 100%;
+}
+
+#workmode-modal label[for^="workmode-profile"],
+#workmode-modal .workmode-shortcuts legend,
+#workmode-profile-shortcuts label {
+  color: #fff;
+}
+
+.workmode-shortcuts {
+  margin: 0.5rem 0 0;
+  padding: 0.5rem;
+  border: 1px solid #444;
+}
+
+#workmode-profile-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.35rem 0.75rem;
+}
+
+#workmode-profile-shortcuts label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 .workhours-config {
@@ -4597,7 +4913,7 @@ body.theme-forest .filter-buttons details details {
 }
 
 .settings-content {
-  padding: 1rem;
+  padding: 0.85rem;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -4620,7 +4936,9 @@ body.theme-forest .filter-buttons details details {
   position: relative;
   z-index: 5;
   flex: 0 0 auto;
-  margin: 0.75rem 1.25rem 0;
+  width: calc(100% - 2.5rem);
+  max-width: 34rem;
+  margin: 0.75rem auto 0;
 }
 
 .settings-search > input {
@@ -5252,6 +5570,9 @@ body.theme-forest .filter-buttons details details {
 .font-size-20-preview { font-size: 20px; }
 .font-size-22-preview { font-size: 22px; }
 .font-size-24-preview { font-size: 24px; }
+.font-size-26-preview { font-size: 26px; }
+.font-size-28-preview { font-size: 28px; }
+.font-size-30-preview { font-size: 30px; }
 
 /* Font Size Grid */
 .font-size-grid {
@@ -5310,6 +5631,7 @@ body.font-size-57 .bookmark-link { font-size: 57px; }
 body.font-size-58 .bookmark-link { font-size: 58px; }
 body.font-size-59 .bookmark-link { font-size: 59px; }
 body.font-size-60 .bookmark-link { font-size: 60px; }
+body .bookmark-link { font-size: var(--selected-bookmark-font-size, 20px); }
 
 /* Settings Input */
 .settings-input {
@@ -5385,6 +5707,45 @@ body.font-size-60 .bookmark-link { font-size: 60px; }
 .settings-button-danger:hover {
   background: #c82333;
   border-color: #c82333;
+}
+
+.bookmark-trash-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.bookmark-trash-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(185, 193, 208, 0.35);
+  border-radius: 8px;
+  background: rgba(24, 24, 24, 0.45);
+}
+
+.bookmark-trash-url {
+  overflow-wrap: anywhere;
+  color: #b9c1d0;
+  font-size: 0.9rem;
+}
+
+.bookmark-trash-item > small {
+  color: #9aa3b2;
+}
+
+.bookmark-trash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.bookmark-trash-empty {
+  margin: 0;
+  color: #b9c1d0;
 }
 
 #backup-history-container {
@@ -5618,7 +5979,7 @@ body.font-size-60 .bookmark-link { font-size: 60px; }
 }
 
 .settings-footer {
-  padding: 1rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   border-top: 1px solid #333;
   display: flex;
   align-items: center;
@@ -5788,6 +6149,7 @@ body.theme-midnight {
 body.theme-aurora {
   --settings-accent: #00ff9f;
   --settings-background: #0a0a12;
+  --search-input-background: #0a0a12;
   --settings-header-background: linear-gradient(135deg, #0a0a12 0%, #120a1f 100%);
   --settings-surface: #0a0a12;
   --settings-control-surface: #120a1f;
@@ -6416,13 +6778,16 @@ body.theme-matrix [data-tooltip]::after {
 }
 
 .features-container {
+  box-sizing: border-box;
   background: #1a1a24;
   border-radius: 12px;
   border: 2px solid #ff9900;
   max-width: 700px;
-  width: 100%;
+  width: min(700px, calc(100% - 2rem));
   max-height: 80vh;
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 
@@ -6434,9 +6799,7 @@ body.theme-matrix [data-tooltip]::after {
   border-bottom: 1px solid #333;
   background: linear-gradient(135deg, #1a1a24 0%, #252532 100%);
   border-radius: 12px 12px 0 0;
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  flex: 0 0 auto;
 }
 
 .features-header h2 {
@@ -6461,7 +6824,60 @@ body.theme-matrix [data-tooltip]::after {
 }
 
 .features-content {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.features-search {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -1rem -1rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #383846;
+  background: var(--settings-background, #1a1a24);
+}
+
+.features-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--settings-accent, #525563);
+  border-radius: 7px;
+  background: var(--settings-control-surface, #20202b);
+  color: var(--settings-accent, #f1f3f7);
+  font: inherit;
+}
+
+.features-search input:focus-visible {
+  outline: 2px solid var(--settings-accent, #ff9900);
+  outline-offset: 2px;
+}
+
+.features-search-status {
+  margin: 0.4rem 0 0;
+  color: #aeb4c0;
+  font-size: 0.78rem;
+}
+
+.features-empty-state {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed #525563;
+  border-radius: 8px;
+  color: #c3c7d1;
+  text-align: center;
+}
+
+.features-grid .feature-item[hidden],
+.feature-previews[hidden],
+.features-empty-state[hidden] {
+  display: none !important;
 }
 
 .feature-previews {
@@ -6962,8 +7378,6 @@ body.theme-amber .reddit-btn, body.theme-amber .twitch-btn, body.theme-amber .yo
 body.theme-amber .instagram-btn, body.theme-amber .facebook-btn { border-color: #ffb000; color: #ffb000; background: #2d2200; }
 body.theme-amber .instagram-btn:hover, body.theme-amber .facebook-btn:hover { background: #ffb000; color: #1a1400; }
 body.theme-amber .reddit-btn:hover, body.theme-amber .twitch-btn:hover, body.theme-amber .youtube-btn:hover { background: #ffb000; color: #1a1400; }
-body.theme-amber #search-input { border-color: #ffb000; background-color: #2d2200; color: #ffb000; }
-body.theme-amber #search-input::placeholder { color: #ffb000; opacity: 0.7; }
 body.theme-amber .subfolder-header { color: #ffd166; background: #ffb0001a; border-left-color: #ffb000; }
 body.theme-amber summary.filter-folder-summary { border-color: #ffb000; background: #2d2200; color: #ffb000; }
 body.theme-amber summary.filter-folder-summary:hover, body.theme-amber summary.filter-folder-summary:focus { background: #ffb000; color: #1a1400; }
@@ -6998,8 +7412,6 @@ body.theme-teal .reddit-btn, body.theme-teal .twitch-btn, body.theme-teal .youtu
 body.theme-teal .instagram-btn, body.theme-teal .facebook-btn { border-color: #20c997; color: #20c997; background: #002820; }
 body.theme-teal .instagram-btn:hover, body.theme-teal .facebook-btn:hover { background: #20c997; color: #001a14; }
 body.theme-teal .reddit-btn:hover, body.theme-teal .twitch-btn:hover, body.theme-teal .youtube-btn:hover { background: #20c997; color: #001a14; }
-body.theme-teal #search-input { border-color: #20c997; background-color: #002820; color: #20c997; }
-body.theme-teal #search-input::placeholder { color: #20c997; opacity: 0.7; }
 body.theme-teal .subfolder-header { color: #63e6be; background: #20c9971a; border-left-color: #20c997; }
 body.theme-teal summary.filter-folder-summary { border-color: #20c997; background: #002820; color: #20c997; }
 body.theme-teal summary.filter-folder-summary:hover, body.theme-teal summary.filter-folder-summary:focus { background: #20c997; color: #001a14; }
@@ -7034,8 +7446,6 @@ body.theme-indigo .reddit-btn, body.theme-indigo .twitch-btn, body.theme-indigo 
 body.theme-indigo .instagram-btn, body.theme-indigo .facebook-btn { border-color: #6c5ce7; color: #6c5ce7; background: #14142d; }
 body.theme-indigo .instagram-btn:hover, body.theme-indigo .facebook-btn:hover { background: #6c5ce7; color: #0a0a1a; }
 body.theme-indigo .reddit-btn:hover, body.theme-indigo .twitch-btn:hover, body.theme-indigo .youtube-btn:hover { background: #6c5ce7; color: #0a0a1a; }
-body.theme-indigo #search-input { border-color: #6c5ce7; background-color: #14142d; color: #6c5ce7; }
-body.theme-indigo #search-input::placeholder { color: #6c5ce7; opacity: 0.7; }
 body.theme-indigo .subfolder-header { color: #a29bfe; background: #6c5ce71a; border-left-color: #6c5ce7; }
 body.theme-indigo summary.filter-folder-summary { border-color: #6c5ce7; background: #14142d; color: #6c5ce7; }
 body.theme-indigo summary.filter-folder-summary:hover, body.theme-indigo summary.filter-folder-summary:focus { background: #6c5ce7; color: #0a0a1a; }
@@ -7070,8 +7480,6 @@ body.theme-emerald .reddit-btn, body.theme-emerald .twitch-btn, body.theme-emera
 body.theme-emerald .instagram-btn, body.theme-emerald .facebook-btn { border-color: #2ecc71; color: #2ecc71; background: #002d15; }
 body.theme-emerald .instagram-btn:hover, body.theme-emerald .facebook-btn:hover { background: #2ecc71; color: #001a0d; }
 body.theme-emerald .reddit-btn:hover, body.theme-emerald .twitch-btn:hover, body.theme-emerald .youtube-btn:hover { background: #2ecc71; color: #001a0d; }
-body.theme-emerald #search-input { border-color: #2ecc71; background-color: #002d15; color: #2ecc71; }
-body.theme-emerald #search-input::placeholder { color: #2ecc71; opacity: 0.7; }
 body.theme-emerald .subfolder-header { color: #58d68d; background: #2ecc711a; border-left-color: #2ecc71; }
 body.theme-emerald summary.filter-folder-summary { border-color: #2ecc71; background: #002d15; color: #2ecc71; }
 body.theme-emerald summary.filter-folder-summary:hover, body.theme-emerald summary.filter-folder-summary:focus { background: #2ecc71; color: #001a0d; }
@@ -7106,8 +7514,6 @@ body.theme-ruby .reddit-btn, body.theme-ruby .twitch-btn, body.theme-ruby .youtu
 body.theme-ruby .instagram-btn, body.theme-ruby .facebook-btn { border-color: #e74c3c; color: #e74c3c; background: #2d0f0f; }
 body.theme-ruby .instagram-btn:hover, body.theme-ruby .facebook-btn:hover { background: #e74c3c; color: #1a0505; }
 body.theme-ruby .reddit-btn:hover, body.theme-ruby .twitch-btn:hover, body.theme-ruby .youtube-btn:hover { background: #e74c3c; color: #1a0505; }
-body.theme-ruby #search-input { border-color: #e74c3c; background-color: #2d0f0f; color: #e74c3c; }
-body.theme-ruby #search-input::placeholder { color: #e74c3c; opacity: 0.7; }
 body.theme-ruby .subfolder-header { color: #f1948a; background: #e74c3c1a; border-left-color: #e74c3c; }
 body.theme-ruby summary.filter-folder-summary { border-color: #e74c3c; background: #2d0f0f; color: #e74c3c; }
 body.theme-ruby summary.filter-folder-summary:hover, body.theme-ruby summary.filter-folder-summary:focus { background: #e74c3c; color: #1a0505; }
@@ -7142,8 +7548,6 @@ body.theme-sapphire .reddit-btn, body.theme-sapphire .twitch-btn, body.theme-sap
 body.theme-sapphire .instagram-btn, body.theme-sapphire .facebook-btn { border-color: #3498db; color: #3498db; background: #001a30; }
 body.theme-sapphire .instagram-btn:hover, body.theme-sapphire .facebook-btn:hover { background: #3498db; color: #001020; }
 body.theme-sapphire .reddit-btn:hover, body.theme-sapphire .twitch-btn:hover, body.theme-sapphire .youtube-btn:hover { background: #3498db; color: #001020; }
-body.theme-sapphire #search-input { border-color: #3498db; background-color: #001a30; color: #3498db; }
-body.theme-sapphire #search-input::placeholder { color: #3498db; opacity: 0.7; }
 body.theme-sapphire .subfolder-header { color: #5dade2; background: #3498db1a; border-left-color: #3498db; }
 body.theme-sapphire summary.filter-folder-summary { border-color: #3498db; background: #001a30; color: #3498db; }
 body.theme-sapphire summary.filter-folder-summary:hover, body.theme-sapphire summary.filter-folder-summary:focus { background: #3498db; color: #001020; }
@@ -7178,8 +7582,6 @@ body.theme-amethyst .reddit-btn, body.theme-amethyst .twitch-btn, body.theme-ame
 body.theme-amethyst .instagram-btn, body.theme-amethyst .facebook-btn { border-color: #9b59b6; color: #9b59b6; background: #1f0a2d; }
 body.theme-amethyst .instagram-btn:hover, body.theme-amethyst .facebook-btn:hover { background: #9b59b6; color: #12051a; }
 body.theme-amethyst .reddit-btn:hover, body.theme-amethyst .twitch-btn:hover, body.theme-amethyst .youtube-btn:hover { background: #9b59b6; color: #12051a; }
-body.theme-amethyst #search-input { border-color: #9b59b6; background-color: #1f0a2d; color: #9b59b6; }
-body.theme-amethyst #search-input::placeholder { color: #9b59b6; opacity: 0.7; }
 body.theme-amethyst .subfolder-header { color: #bb8fce; background: #9b59b61a; border-left-color: #9b59b6; }
 body.theme-amethyst summary.filter-folder-summary { border-color: #9b59b6; background: #1f0a2d; color: #9b59b6; }
 body.theme-amethyst summary.filter-folder-summary:hover, body.theme-amethyst summary.filter-folder-summary:focus { background: #9b59b6; color: #12051a; }
@@ -7214,8 +7616,6 @@ body.theme-copper .reddit-btn, body.theme-copper .twitch-btn, body.theme-copper 
 body.theme-copper .instagram-btn, body.theme-copper .facebook-btn { border-color: #e67e22; color: #e67e22; background: #2d1a0a; }
 body.theme-copper .instagram-btn:hover, body.theme-copper .facebook-btn:hover { background: #e67e22; color: #1a0f00; }
 body.theme-copper .reddit-btn:hover, body.theme-copper .twitch-btn:hover, body.theme-copper .youtube-btn:hover { background: #e67e22; color: #1a0f00; }
-body.theme-copper #search-input { border-color: #e67e22; background-color: #2d1a0a; color: #e67e22; }
-body.theme-copper #search-input::placeholder { color: #e67e22; opacity: 0.7; }
 body.theme-copper .subfolder-header { color: #f0b27a; background: #e67e221a; border-left-color: #e67e22; }
 body.theme-copper summary.filter-folder-summary { border-color: #e67e22; background: #2d1a0a; color: #e67e22; }
 body.theme-copper summary.filter-folder-summary:hover, body.theme-copper summary.filter-folder-summary:focus { background: #e67e22; color: #1a0f00; }
@@ -7250,8 +7650,6 @@ body.theme-jade .reddit-btn, body.theme-jade .twitch-btn, body.theme-jade .youtu
 body.theme-jade .instagram-btn, body.theme-jade .facebook-btn { border-color: #00b894; color: #00b894; background: #002d1f; }
 body.theme-jade .instagram-btn:hover, body.theme-jade .facebook-btn:hover { background: #00b894; color: #001a12; }
 body.theme-jade .reddit-btn:hover, body.theme-jade .twitch-btn:hover, body.theme-jade .youtube-btn:hover { background: #00b894; color: #001a12; }
-body.theme-jade #search-input { border-color: #00b894; background-color: #002d1f; color: #00b894; }
-body.theme-jade #search-input::placeholder { color: #00b894; opacity: 0.7; }
 body.theme-jade .subfolder-header { color: #55efc4; background: #00b8941a; border-left-color: #00b894; }
 body.theme-jade summary.filter-folder-summary { border-color: #00b894; background: #002d1f; color: #00b894; }
 body.theme-jade summary.filter-folder-summary:hover, body.theme-jade summary.filter-folder-summary:focus { background: #00b894; color: #001a12; }
@@ -7286,8 +7684,6 @@ body.theme-crimson .reddit-btn, body.theme-crimson .twitch-btn, body.theme-crims
 body.theme-crimson .instagram-btn, body.theme-crimson .facebook-btn { border-color: #c0392b; color: #c0392b; background: #2d0808; }
 body.theme-crimson .instagram-btn:hover, body.theme-crimson .facebook-btn:hover { background: #c0392b; color: #1a0202; }
 body.theme-crimson .reddit-btn:hover, body.theme-crimson .twitch-btn:hover, body.theme-crimson .youtube-btn:hover { background: #c0392b; color: #1a0202; }
-body.theme-crimson #search-input { border-color: #c0392b; background-color: #2d0808; color: #c0392b; }
-body.theme-crimson #search-input::placeholder { color: #c0392b; opacity: 0.7; }
 body.theme-crimson .subfolder-header { color: #e74c3c; background: #c0392b1a; border-left-color: #c0392b; }
 body.theme-crimson summary.filter-folder-summary { border-color: #c0392b; background: #2d0808; color: #c0392b; }
 body.theme-crimson summary.filter-folder-summary:hover, body.theme-crimson summary.filter-folder-summary:focus { background: #c0392b; color: #1a0202; }
@@ -7322,8 +7718,6 @@ body.theme-slate .reddit-btn, body.theme-slate .twitch-btn, body.theme-slate .yo
 body.theme-slate .instagram-btn, body.theme-slate .facebook-btn { border-color: #95a5a6; color: #95a5a6; background: #1e2224; }
 body.theme-slate .instagram-btn:hover, body.theme-slate .facebook-btn:hover { background: #95a5a6; color: #141618; }
 body.theme-slate .reddit-btn:hover, body.theme-slate .twitch-btn:hover, body.theme-slate .youtube-btn:hover { background: #95a5a6; color: #141618; }
-body.theme-slate #search-input { border-color: #95a5a6; background-color: #1e2224; color: #95a5a6; }
-body.theme-slate #search-input::placeholder { color: #95a5a6; opacity: 0.7; }
 body.theme-slate .subfolder-header { color: #bdc3c7; background: #95a5a61a; border-left-color: #95a5a6; }
 body.theme-slate summary.filter-folder-summary { border-color: #95a5a6; background: #1e2224; color: #95a5a6; }
 body.theme-slate summary.filter-folder-summary:hover, body.theme-slate summary.filter-folder-summary:focus { background: #95a5a6; color: #141618; }
@@ -7360,8 +7754,6 @@ body.theme-mint .reddit-btn, body.theme-mint .twitch-btn, body.theme-mint .youtu
 body.theme-mint .instagram-btn, body.theme-mint .facebook-btn { border-color: #00d2a0; color: #00d2a0; background: #002d22; }
 body.theme-mint .instagram-btn:hover, body.theme-mint .facebook-btn:hover { background: #00d2a0; color: #001a14; }
 body.theme-mint .reddit-btn:hover, body.theme-mint .twitch-btn:hover, body.theme-mint .youtube-btn:hover { background: #00d2a0; color: #001a14; }
-body.theme-mint #search-input { border-color: #00d2a0; background-color: #002d22; color: #00d2a0; }
-body.theme-mint #search-input::placeholder { color: #00d2a0; opacity: 0.7; }
 body.theme-mint .subfolder-header { color: #64ffda; background: #00d2a01a; border-left-color: #00d2a0; }
 body.theme-mint summary.filter-folder-summary { border-color: #00d2a0; background: #002d22; color: #00d2a0; }
 body.theme-mint summary.filter-folder-summary:hover, body.theme-mint summary.filter-folder-summary:focus { background: #00d2a0; color: #001a14; }
@@ -7396,8 +7788,6 @@ body.theme-tangerine .reddit-btn, body.theme-tangerine .twitch-btn, body.theme-t
 body.theme-tangerine .instagram-btn, body.theme-tangerine .facebook-btn { border-color: #ff8c42; color: #ff8c42; background: #2d1800; }
 body.theme-tangerine .instagram-btn:hover, body.theme-tangerine .facebook-btn:hover { background: #ff8c42; color: #1a0d00; }
 body.theme-tangerine .reddit-btn:hover, body.theme-tangerine .twitch-btn:hover, body.theme-tangerine .youtube-btn:hover { background: #ff8c42; color: #1a0d00; }
-body.theme-tangerine #search-input { border-color: #ff8c42; background-color: #2d1800; color: #ff8c42; }
-body.theme-tangerine #search-input::placeholder { color: #ff8c42; opacity: 0.7; }
 body.theme-tangerine .subfolder-header { color: #ffb380; background: #ff8c421a; border-left-color: #ff8c42; }
 body.theme-tangerine summary.filter-folder-summary { border-color: #ff8c42; background: #2d1800; color: #ff8c42; }
 body.theme-tangerine summary.filter-folder-summary:hover, body.theme-tangerine summary.filter-folder-summary:focus { background: #ff8c42; color: #1a0d00; }
@@ -7432,8 +7822,6 @@ body.theme-violet .reddit-btn, body.theme-violet .twitch-btn, body.theme-violet 
 body.theme-violet .instagram-btn, body.theme-violet .facebook-btn { border-color: #8e44ad; color: #8e44ad; background: #1f0a2d; }
 body.theme-violet .instagram-btn:hover, body.theme-violet .facebook-btn:hover { background: #8e44ad; color: #12051a; }
 body.theme-violet .reddit-btn:hover, body.theme-violet .twitch-btn:hover, body.theme-violet .youtube-btn:hover { background: #8e44ad; color: #12051a; }
-body.theme-violet #search-input { border-color: #8e44ad; background-color: #1f0a2d; color: #8e44ad; }
-body.theme-violet #search-input::placeholder { color: #8e44ad; opacity: 0.7; }
 body.theme-violet .subfolder-header { color: #af7ac5; background: #8e44ad1a; border-left-color: #8e44ad; }
 body.theme-violet summary.filter-folder-summary { border-color: #8e44ad; background: #1f0a2d; color: #8e44ad; }
 body.theme-violet summary.filter-folder-summary:hover, body.theme-violet summary.filter-folder-summary:focus { background: #8e44ad; color: #12051a; }
@@ -7468,8 +7856,6 @@ body.theme-sky .reddit-btn, body.theme-sky .twitch-btn, body.theme-sky .youtube-
 body.theme-sky .instagram-btn, body.theme-sky .facebook-btn { border-color: #00b4d8; color: #00b4d8; background: #001d30; }
 body.theme-sky .instagram-btn:hover, body.theme-sky .facebook-btn:hover { background: #00b4d8; color: #001420; }
 body.theme-sky .reddit-btn:hover, body.theme-sky .twitch-btn:hover, body.theme-sky .youtube-btn:hover { background: #00b4d8; color: #001420; }
-body.theme-sky #search-input { border-color: #00b4d8; background-color: #001d30; color: #00b4d8; }
-body.theme-sky #search-input::placeholder { color: #00b4d8; opacity: 0.7; }
 body.theme-sky .subfolder-header { color: #48cae4; background: #00b4d81a; border-left-color: #00b4d8; }
 body.theme-sky summary.filter-folder-summary { border-color: #00b4d8; background: #001d30; color: #00b4d8; }
 body.theme-sky summary.filter-folder-summary:hover, body.theme-sky summary.filter-folder-summary:focus { background: #00b4d8; color: #001420; }
@@ -7504,8 +7890,6 @@ body.theme-persimmon .reddit-btn, body.theme-persimmon .twitch-btn, body.theme-p
 body.theme-persimmon .instagram-btn, body.theme-persimmon .facebook-btn { border-color: #ff6348; color: #ff6348; background: #2d0f05; }
 body.theme-persimmon .instagram-btn:hover, body.theme-persimmon .facebook-btn:hover { background: #ff6348; color: #1a0500; }
 body.theme-persimmon .reddit-btn:hover, body.theme-persimmon .twitch-btn:hover, body.theme-persimmon .youtube-btn:hover { background: #ff6348; color: #1a0500; }
-body.theme-persimmon #search-input { border-color: #ff6348; background-color: #2d0f05; color: #ff6348; }
-body.theme-persimmon #search-input::placeholder { color: #ff6348; opacity: 0.7; }
 body.theme-persimmon .subfolder-header { color: #ff8a75; background: #ff63481a; border-left-color: #ff6348; }
 body.theme-persimmon summary.filter-folder-summary { border-color: #ff6348; background: #2d0f05; color: #ff6348; }
 body.theme-persimmon summary.filter-folder-summary:hover, body.theme-persimmon summary.filter-folder-summary:focus { background: #ff6348; color: #1a0500; }
@@ -7540,8 +7924,6 @@ body.theme-graphite .reddit-btn, body.theme-graphite .twitch-btn, body.theme-gra
 body.theme-graphite .instagram-btn, body.theme-graphite .facebook-btn { border-color: #bdc3c7; color: #bdc3c7; background: #181a1c; }
 body.theme-graphite .instagram-btn:hover, body.theme-graphite .facebook-btn:hover { background: #bdc3c7; color: #0f1112; }
 body.theme-graphite .reddit-btn:hover, body.theme-graphite .twitch-btn:hover, body.theme-graphite .youtube-btn:hover { background: #bdc3c7; color: #0f1112; }
-body.theme-graphite #search-input { border-color: #bdc3c7; background-color: #181a1c; color: #bdc3c7; }
-body.theme-graphite #search-input::placeholder { color: #bdc3c7; opacity: 0.7; }
 body.theme-graphite .subfolder-header { color: #dfe6e9; background: #bdc3c71a; border-left-color: #bdc3c7; }
 body.theme-graphite summary.filter-folder-summary { border-color: #bdc3c7; background: #181a1c; color: #bdc3c7; }
 body.theme-graphite summary.filter-folder-summary:hover, body.theme-graphite summary.filter-folder-summary:focus { background: #bdc3c7; color: #0f1112; }
@@ -7578,8 +7960,6 @@ body.theme-neon-green .reddit-btn, body.theme-neon-green .twitch-btn, body.theme
 body.theme-neon-green .reddit-btn, body.theme-neon-green .twitch-btn, body.theme-neon-green .youtube-btn { border-color: #39ff14; color: #39ff14; background: #002400; }
 body.theme-neon-green .reddit-btn:hover, body.theme-neon-green .twitch-btn:hover, body.theme-neon-green .youtube-btn:hover { background: #39ff14; color: #001200; }
 body.theme-neon-green .reddit-btn:hover, body.theme-neon-green .twitch-btn:hover, body.theme-neon-green .youtube-btn:hover { background: #39ff14; color: #001200; }
-body.theme-neon-green #search-input { border-color: #39ff14; background-color: #002400; color: #39ff14; }
-body.theme-neon-green #search-input::placeholder { color: #39ff14; opacity: 0.7; }
 body.theme-neon-green .subfolder-header { color: #7fff5c; background: #39ff141a; border-left-color: #39ff14; }
 body.theme-neon-green summary.filter-folder-summary { border-color: #39ff14; background: #002400; color: #39ff14; }
 body.theme-neon-green summary.filter-folder-summary:hover, body.theme-neon-green summary.filter-folder-summary:focus { background: #39ff14; color: #001200; }
@@ -7616,8 +7996,6 @@ body.theme-hot-pink .reddit-btn, body.theme-hot-pink .twitch-btn, body.theme-hot
 body.theme-hot-pink .reddit-btn, body.theme-hot-pink .twitch-btn, body.theme-hot-pink .youtube-btn { border-color: #ff69b4; color: #ff69b4; background: #2d0020; }
 body.theme-hot-pink .reddit-btn:hover, body.theme-hot-pink .twitch-btn:hover, body.theme-hot-pink .youtube-btn:hover { background: #ff69b4; color: #1a0012; }
 body.theme-hot-pink .reddit-btn:hover, body.theme-hot-pink .twitch-btn:hover, body.theme-hot-pink .youtube-btn:hover { background: #ff69b4; color: #1a0012; }
-body.theme-hot-pink #search-input { border-color: #ff69b4; background-color: #2d0020; color: #ff69b4; }
-body.theme-hot-pink #search-input::placeholder { color: #ff69b4; opacity: 0.7; }
 body.theme-hot-pink .subfolder-header { color: #ff99cc; background: #ff69b41a; border-left-color: #ff69b4; }
 body.theme-hot-pink summary.filter-folder-summary { border-color: #ff69b4; background: #2d0020; color: #ff69b4; }
 body.theme-hot-pink summary.filter-folder-summary:hover, body.theme-hot-pink summary.filter-folder-summary:focus { background: #ff69b4; color: #1a0012; }
@@ -7654,8 +8032,6 @@ body.theme-arctic .reddit-btn, body.theme-arctic .twitch-btn, body.theme-arctic 
 body.theme-arctic .instagram-btn, body.theme-arctic .facebook-btn { border-color: #a8e6cf; color: #a8e6cf; background: #002d22; }
 body.theme-arctic .instagram-btn:hover, body.theme-arctic .facebook-btn:hover { background: #a8e6cf; color: #001a14; }
 body.theme-arctic .reddit-btn:hover, body.theme-arctic .twitch-btn:hover, body.theme-arctic .youtube-btn:hover { background: #a8e6cf; color: #001a14; }
-body.theme-arctic #search-input { border-color: #a8e6cf; background-color: #002d22; color: #a8e6cf; }
-body.theme-arctic #search-input::placeholder { color: #a8e6cf; opacity: 0.7; }
 body.theme-arctic .subfolder-header { color: #d4f5e9; background: #a8e6cf1a; border-left-color: #a8e6cf; }
 body.theme-arctic summary.filter-folder-summary { border-color: #a8e6cf; background: #002d22; color: #a8e6cf; }
 body.theme-arctic summary.filter-folder-summary:hover, body.theme-arctic summary.filter-folder-summary:focus { background: #a8e6cf; color: #001a14; }
@@ -7690,8 +8066,6 @@ body.theme-sunflower .reddit-btn, body.theme-sunflower .twitch-btn, body.theme-s
 body.theme-sunflower .instagram-btn, body.theme-sunflower .facebook-btn { border-color: #ffc300; color: #ffc300; background: #2d2400; }
 body.theme-sunflower .instagram-btn:hover, body.theme-sunflower .facebook-btn:hover { background: #ffc300; color: #1a1500; }
 body.theme-sunflower .reddit-btn:hover, body.theme-sunflower .twitch-btn:hover, body.theme-sunflower .youtube-btn:hover { background: #ffc300; color: #1a1500; }
-body.theme-sunflower #search-input { border-color: #ffc300; background-color: #2d2400; color: #ffc300; }
-body.theme-sunflower #search-input::placeholder { color: #ffc300; opacity: 0.7; }
 body.theme-sunflower .subfolder-header { color: #ffe066; background: #ffc3001a; border-left-color: #ffc300; }
 body.theme-sunflower summary.filter-folder-summary { border-color: #ffc300; background: #2d2400; color: #ffc300; }
 body.theme-sunflower summary.filter-folder-summary:hover, body.theme-sunflower summary.filter-folder-summary:focus { background: #ffc300; color: #1a1500; }
@@ -7726,8 +8100,6 @@ body.theme-magenta .reddit-btn, body.theme-magenta .twitch-btn, body.theme-magen
 body.theme-magenta .instagram-btn, body.theme-magenta .facebook-btn { border-color: #ff00ff; color: #ff00ff; background: #2d002d; }
 body.theme-magenta .instagram-btn:hover, body.theme-magenta .facebook-btn:hover { background: #ff00ff; color: #1a001a; }
 body.theme-magenta .reddit-btn:hover, body.theme-magenta .twitch-btn:hover, body.theme-magenta .youtube-btn:hover { background: #ff00ff; color: #1a001a; }
-body.theme-magenta #search-input { border-color: #ff00ff; background-color: #2d002d; color: #ff00ff; }
-body.theme-magenta #search-input::placeholder { color: #ff00ff; opacity: 0.7; }
 body.theme-magenta .subfolder-header { color: #ff66ff; background: #ff00ff1a; border-left-color: #ff00ff; }
 body.theme-magenta summary.filter-folder-summary { border-color: #ff00ff; background: #2d002d; color: #ff00ff; }
 body.theme-magenta summary.filter-folder-summary:hover, body.theme-magenta summary.filter-folder-summary:focus { background: #ff00ff; color: #1a001a; }
@@ -7762,8 +8134,6 @@ body.theme-steel .reddit-btn, body.theme-steel .twitch-btn, body.theme-steel .yo
 body.theme-steel .instagram-btn, body.theme-steel .facebook-btn { border-color: #7f8c8d; color: #7f8c8d; background: #181b1d; }
 body.theme-steel .instagram-btn:hover, body.theme-steel .facebook-btn:hover { background: #7f8c8d; color: #101214; }
 body.theme-steel .reddit-btn:hover, body.theme-steel .twitch-btn:hover, body.theme-steel .youtube-btn:hover { background: #7f8c8d; color: #101214; }
-body.theme-steel #search-input { border-color: #7f8c8d; background-color: #181b1d; color: #7f8c8d; }
-body.theme-steel #search-input::placeholder { color: #7f8c8d; opacity: 0.7; }
 body.theme-steel .subfolder-header { color: #aab7b8; background: #7f8c8d1a; border-left-color: #7f8c8d; }
 body.theme-steel summary.filter-folder-summary { border-color: #7f8c8d; background: #181b1d; color: #7f8c8d; }
 body.theme-steel summary.filter-folder-summary:hover, body.theme-steel summary.filter-folder-summary:focus { background: #7f8c8d; color: #101214; }
@@ -7800,8 +8170,6 @@ body.theme-peach .reddit-btn, body.theme-peach .twitch-btn, body.theme-peach .yo
 body.theme-peach .instagram-btn, body.theme-peach .facebook-btn { border-color: #ffccbc; color: #ffccbc; background: #2d1a12; }
 body.theme-peach .instagram-btn:hover, body.theme-peach .facebook-btn:hover { background: #ffccbc; color: #1a0f0a; }
 body.theme-peach .reddit-btn:hover, body.theme-peach .twitch-btn:hover, body.theme-peach .youtube-btn:hover { background: #ffccbc; color: #1a0f0a; }
-body.theme-peach #search-input { border-color: #ffccbc; background-color: #2d1a12; color: #ffccbc; }
-body.theme-peach #search-input::placeholder { color: #ffccbc; opacity: 0.7; }
 body.theme-peach .subfolder-header { color: #ffe0d0; background: #ffccbc1a; border-left-color: #ffccbc; }
 body.theme-peach summary.filter-folder-summary { border-color: #ffccbc; background: #2d1a12; color: #ffccbc; }
 body.theme-peach summary.filter-folder-summary:hover, body.theme-peach summary.filter-folder-summary:focus { background: #ffccbc; color: #1a0f0a; }
@@ -7836,8 +8204,6 @@ body.theme-electric .reddit-btn, body.theme-electric .twitch-btn, body.theme-ele
 body.theme-electric .instagram-btn, body.theme-electric .facebook-btn { border-color: #00e5ff; color: #00e5ff; background: #002d33; }
 body.theme-electric .instagram-btn:hover, body.theme-electric .facebook-btn:hover { background: #00e5ff; color: #001a1f; }
 body.theme-electric .reddit-btn:hover, body.theme-electric .twitch-btn:hover, body.theme-electric .youtube-btn:hover { background: #00e5ff; color: #001a1f; }
-body.theme-electric #search-input { border-color: #00e5ff; background-color: #002d33; color: #00e5ff; }
-body.theme-electric #search-input::placeholder { color: #00e5ff; opacity: 0.7; }
 body.theme-electric .subfolder-header { color: #64f5ff; background: #00e5ff1a; border-left-color: #00e5ff; }
 body.theme-electric summary.filter-folder-summary { border-color: #00e5ff; background: #002d33; color: #00e5ff; }
 body.theme-electric summary.filter-folder-summary:hover, body.theme-electric summary.filter-folder-summary:focus { background: #00e5ff; color: #001a1f; }
@@ -7872,8 +8238,6 @@ body.theme-moss .reddit-btn, body.theme-moss .twitch-btn, body.theme-moss .youtu
 body.theme-moss .instagram-btn, body.theme-moss .facebook-btn { border-color: #8bc34a; color: #8bc34a; background: #1f2d12; }
 body.theme-moss .instagram-btn:hover, body.theme-moss .facebook-btn:hover { background: #8bc34a; color: #121a0a; }
 body.theme-moss .reddit-btn:hover, body.theme-moss .twitch-btn:hover, body.theme-moss .youtube-btn:hover { background: #8bc34a; color: #121a0a; }
-body.theme-moss #search-input { border-color: #8bc34a; background-color: #1f2d12; color: #8bc34a; }
-body.theme-moss #search-input::placeholder { color: #8bc34a; opacity: 0.7; }
 body.theme-moss .subfolder-header { color: #aed581; background: #8bc34a1a; border-left-color: #8bc34a; }
 body.theme-moss summary.filter-folder-summary { border-color: #8bc34a; background: #1f2d12; color: #8bc34a; }
 body.theme-moss summary.filter-folder-summary:hover, body.theme-moss summary.filter-folder-summary:focus { background: #8bc34a; color: #121a0a; }
@@ -7908,8 +8272,6 @@ body.theme-plum .reddit-btn, body.theme-plum .twitch-btn, body.theme-plum .youtu
 body.theme-plum .instagram-btn, body.theme-plum .facebook-btn { border-color: #ce93d8; color: #ce93d8; background: #220a2d; }
 body.theme-plum .instagram-btn:hover, body.theme-plum .facebook-btn:hover { background: #ce93d8; color: #14051a; }
 body.theme-plum .reddit-btn:hover, body.theme-plum .twitch-btn:hover, body.theme-plum .youtube-btn:hover { background: #ce93d8; color: #14051a; }
-body.theme-plum #search-input { border-color: #ce93d8; background-color: #220a2d; color: #ce93d8; }
-body.theme-plum #search-input::placeholder { color: #ce93d8; opacity: 0.7; }
 body.theme-plum .subfolder-header { color: #e1bee7; background: #ce93d81a; border-left-color: #ce93d8; }
 body.theme-plum summary.filter-folder-summary { border-color: #ce93d8; background: #220a2d; color: #ce93d8; }
 body.theme-plum summary.filter-folder-summary:hover, body.theme-plum summary.filter-folder-summary:focus { background: #ce93d8; color: #14051a; }
@@ -7944,8 +8306,6 @@ body.theme-rust .reddit-btn, body.theme-rust .twitch-btn, body.theme-rust .youtu
 body.theme-rust .instagram-btn, body.theme-rust .facebook-btn { border-color: #d35400; color: #d35400; background: #2d1500; }
 body.theme-rust .instagram-btn:hover, body.theme-rust .facebook-btn:hover { background: #d35400; color: #1a0d00; }
 body.theme-rust .reddit-btn:hover, body.theme-rust .twitch-btn:hover, body.theme-rust .youtube-btn:hover { background: #d35400; color: #1a0d00; }
-body.theme-rust #search-input { border-color: #d35400; background-color: #2d1500; color: #d35400; }
-body.theme-rust #search-input::placeholder { color: #d35400; opacity: 0.7; }
 body.theme-rust .subfolder-header { color: #e67e22; background: #d354001a; border-left-color: #d35400; }
 body.theme-rust summary.filter-folder-summary { border-color: #d35400; background: #2d1500; color: #d35400; }
 body.theme-rust summary.filter-folder-summary:hover, body.theme-rust summary.filter-folder-summary:focus { background: #d35400; color: #1a0d00; }
@@ -7980,8 +8340,6 @@ body.theme-cloud .reddit-btn, body.theme-cloud .twitch-btn, body.theme-cloud .yo
 body.theme-cloud .instagram-btn, body.theme-cloud .facebook-btn { border-color: #ecf0f1; color: #ecf0f1; background: #1e2124; }
 body.theme-cloud .instagram-btn:hover, body.theme-cloud .facebook-btn:hover { background: #ecf0f1; color: #141619; }
 body.theme-cloud .reddit-btn:hover, body.theme-cloud .twitch-btn:hover, body.theme-cloud .youtube-btn:hover { background: #ecf0f1; color: #141619; }
-body.theme-cloud #search-input { border-color: #ecf0f1; background-color: #1e2124; color: #ecf0f1; }
-body.theme-cloud #search-input::placeholder { color: #ecf0f1; opacity: 0.7; }
 body.theme-cloud .subfolder-header { color: #ffffff; background: #ecf0f11a; border-left-color: #ecf0f1; }
 body.theme-cloud summary.filter-folder-summary { border-color: #ecf0f1; background: #1e2124; color: #ecf0f1; }
 body.theme-cloud summary.filter-folder-summary:hover, body.theme-cloud summary.filter-folder-summary:focus { background: #ecf0f1; color: #141619; }
@@ -8018,8 +8376,6 @@ body.theme-neon-blue .reddit-btn, body.theme-neon-blue .twitch-btn, body.theme-n
 body.theme-neon-blue .reddit-btn, body.theme-neon-blue .twitch-btn, body.theme-neon-blue .youtube-btn { border-color: #00d4ff; color: #00d4ff; background: #002230; }
 body.theme-neon-blue .reddit-btn:hover, body.theme-neon-blue .twitch-btn:hover, body.theme-neon-blue .youtube-btn:hover { background: #00d4ff; color: #00141a; }
 body.theme-neon-blue .reddit-btn:hover, body.theme-neon-blue .twitch-btn:hover, body.theme-neon-blue .youtube-btn:hover { background: #00d4ff; color: #00141a; }
-body.theme-neon-blue #search-input { border-color: #00d4ff; background-color: #002230; color: #00d4ff; }
-body.theme-neon-blue #search-input::placeholder { color: #00d4ff; opacity: 0.7; }
 body.theme-neon-blue .subfolder-header { color: #66e5ff; background: #00d4ff1a; border-left-color: #00d4ff; }
 body.theme-neon-blue summary.filter-folder-summary { border-color: #00d4ff; background: #002230; color: #00d4ff; }
 body.theme-neon-blue summary.filter-folder-summary:hover, body.theme-neon-blue summary.filter-folder-summary:focus { background: #00d4ff; color: #00141a; }
@@ -8056,8 +8412,6 @@ body.theme-butter .reddit-btn, body.theme-butter .twitch-btn, body.theme-butter 
 body.theme-butter .instagram-btn, body.theme-butter .facebook-btn { border-color: #fff176; color: #fff176; background: #2d2a00; }
 body.theme-butter .instagram-btn:hover, body.theme-butter .facebook-btn:hover { background: #fff176; color: #1a1800; }
 body.theme-butter .reddit-btn:hover, body.theme-butter .twitch-btn:hover, body.theme-butter .youtube-btn:hover { background: #fff176; color: #1a1800; }
-body.theme-butter #search-input { border-color: #fff176; background-color: #2d2a00; color: #fff176; }
-body.theme-butter #search-input::placeholder { color: #fff176; opacity: 0.7; }
 body.theme-butter .subfolder-header { color: #fff9c4; background: #fff1761a; border-left-color: #fff176; }
 body.theme-butter summary.filter-folder-summary { border-color: #fff176; background: #2d2a00; color: #fff176; }
 body.theme-butter summary.filter-folder-summary:hover, body.theme-butter summary.filter-folder-summary:focus { background: #fff176; color: #1a1800; }
@@ -8092,8 +8446,6 @@ body.theme-scarlet .reddit-btn, body.theme-scarlet .twitch-btn, body.theme-scarl
 body.theme-scarlet .instagram-btn, body.theme-scarlet .facebook-btn { border-color: #ff1744; color: #ff1744; background: #2d0008; }
 body.theme-scarlet .instagram-btn:hover, body.theme-scarlet .facebook-btn:hover { background: #ff1744; color: #1a0002; }
 body.theme-scarlet .reddit-btn:hover, body.theme-scarlet .twitch-btn:hover, body.theme-scarlet .youtube-btn:hover { background: #ff1744; color: #1a0002; }
-body.theme-scarlet #search-input { border-color: #ff1744; background-color: #2d0008; color: #ff1744; }
-body.theme-scarlet #search-input::placeholder { color: #ff1744; opacity: 0.7; }
 body.theme-scarlet .subfolder-header { color: #ff5252; background: #ff17441a; border-left-color: #ff1744; }
 body.theme-scarlet summary.filter-folder-summary { border-color: #ff1744; background: #2d0008; color: #ff1744; }
 body.theme-scarlet summary.filter-folder-summary:hover, body.theme-scarlet summary.filter-folder-summary:focus { background: #ff1744; color: #1a0002; }
@@ -8128,8 +8480,6 @@ body.theme-honey .reddit-btn, body.theme-honey .twitch-btn, body.theme-honey .yo
 body.theme-honey .instagram-btn, body.theme-honey .facebook-btn { border-color: #ffab40; color: #ffab40; background: #2d1a00; }
 body.theme-honey .instagram-btn:hover, body.theme-honey .facebook-btn:hover { background: #ffab40; color: #1a1000; }
 body.theme-honey .reddit-btn:hover, body.theme-honey .twitch-btn:hover, body.theme-honey .youtube-btn:hover { background: #ffab40; color: #1a1000; }
-body.theme-honey #search-input { border-color: #ffab40; background-color: #2d1a00; color: #ffab40; }
-body.theme-honey #search-input::placeholder { color: #ffab40; opacity: 0.7; }
 body.theme-honey .subfolder-header { color: #ffd180; background: #ffab401a; border-left-color: #ffab40; }
 body.theme-honey summary.filter-folder-summary { border-color: #ffab40; background: #2d1a00; color: #ffab40; }
 body.theme-honey summary.filter-folder-summary:hover, body.theme-honey summary.filter-folder-summary:focus { background: #ffab40; color: #1a1000; }
@@ -8164,8 +8514,6 @@ body.theme-phantom .reddit-btn, body.theme-phantom .twitch-btn, body.theme-phant
 body.theme-phantom .instagram-btn, body.theme-phantom .facebook-btn { border-color: #cfd8dc; color: #cfd8dc; background: #181a1c; }
 body.theme-phantom .instagram-btn:hover, body.theme-phantom .facebook-btn:hover { background: #cfd8dc; color: #0f1112; }
 body.theme-phantom .reddit-btn:hover, body.theme-phantom .twitch-btn:hover, body.theme-phantom .youtube-btn:hover { background: #cfd8dc; color: #0f1112; }
-body.theme-phantom #search-input { border-color: #cfd8dc; background-color: #181a1c; color: #cfd8dc; }
-body.theme-phantom #search-input::placeholder { color: #cfd8dc; opacity: 0.7; }
 body.theme-phantom .subfolder-header { color: #eceff1; background: #cfd8dc1a; border-left-color: #cfd8dc; }
 body.theme-phantom summary.filter-folder-summary { border-color: #cfd8dc; background: #181a1c; color: #cfd8dc; }
 body.theme-phantom summary.filter-folder-summary:hover, body.theme-phantom summary.filter-folder-summary:focus { background: #cfd8dc; color: #0f1112; }
@@ -8202,8 +8550,6 @@ body.theme-barbie .reddit-btn, body.theme-barbie .twitch-btn, body.theme-barbie 
 body.theme-barbie .instagram-btn, body.theme-barbie .facebook-btn { border-color: #ff00e5; color: #ff00e5; background: #2d002a; }
 body.theme-barbie .instagram-btn:hover, body.theme-barbie .facebook-btn:hover { background: #ff00e5; color: #1a0018; }
 body.theme-barbie .reddit-btn:hover, body.theme-barbie .twitch-btn:hover, body.theme-barbie .youtube-btn:hover { background: #ff00e5; color: #1a0018; }
-body.theme-barbie #search-input { border-color: #ff00e5; background-color: #2d002a; color: #ff00e5; }
-body.theme-barbie #search-input::placeholder { color: #ff00e5; opacity: 0.7; }
 body.theme-barbie .subfolder-header { color: #ff66f0; background: #ff00e51a; border-left-color: #ff00e5; }
 body.theme-barbie summary.filter-folder-summary { border-color: #ff00e5; background: #2d002a; color: #ff00e5; }
 body.theme-barbie summary.filter-folder-summary:hover, body.theme-barbie summary.filter-folder-summary:focus { background: #ff00e5; color: #1a0018; }
@@ -8238,8 +8584,6 @@ body.theme-blizzard .reddit-btn, body.theme-blizzard .twitch-btn, body.theme-bli
 body.theme-blizzard .instagram-btn, body.theme-blizzard .facebook-btn { border-color: #e0f7fa; color: #e0f7fa; background: #002d33; }
 body.theme-blizzard .instagram-btn:hover, body.theme-blizzard .facebook-btn:hover { background: #e0f7fa; color: #001a1f; }
 body.theme-blizzard .reddit-btn:hover, body.theme-blizzard .twitch-btn:hover, body.theme-blizzard .youtube-btn:hover { background: #e0f7fa; color: #001a1f; }
-body.theme-blizzard #search-input { border-color: #e0f7fa; background-color: #002d33; color: #e0f7fa; }
-body.theme-blizzard #search-input::placeholder { color: #e0f7fa; opacity: 0.7; }
 body.theme-blizzard .subfolder-header { color: #ffffff; background: #e0f7fa1a; border-left-color: #e0f7fa; }
 body.theme-blizzard summary.filter-folder-summary { border-color: #e0f7fa; background: #002d33; color: #e0f7fa; }
 body.theme-blizzard summary.filter-folder-summary:hover, body.theme-blizzard summary.filter-folder-summary:focus { background: #e0f7fa; color: #001a1f; }
@@ -8274,8 +8618,6 @@ body.theme-toxic .reddit-btn, body.theme-toxic .twitch-btn, body.theme-toxic .yo
 body.theme-toxic .instagram-btn, body.theme-toxic .facebook-btn { border-color: #adff2f; color: #adff2f; background: #1a2d00; }
 body.theme-toxic .instagram-btn:hover, body.theme-toxic .facebook-btn:hover { background: #adff2f; color: #0f1a00; }
 body.theme-toxic .reddit-btn:hover, body.theme-toxic .twitch-btn:hover, body.theme-toxic .youtube-btn:hover { background: #adff2f; color: #0f1a00; }
-body.theme-toxic #search-input { border-color: #adff2f; background-color: #1a2d00; color: #adff2f; }
-body.theme-toxic #search-input::placeholder { color: #adff2f; opacity: 0.7; }
 body.theme-toxic .subfolder-header { color: #c8ff5c; background: #adff2f1a; border-left-color: #adff2f; }
 body.theme-toxic summary.filter-folder-summary { border-color: #adff2f; background: #1a2d00; color: #adff2f; }
 body.theme-toxic summary.filter-folder-summary:hover, body.theme-toxic summary.filter-folder-summary:focus { background: #adff2f; color: #0f1a00; }
@@ -8310,8 +8652,6 @@ body.theme-frost .reddit-btn, body.theme-frost .twitch-btn, body.theme-frost .yo
 body.theme-frost .instagram-btn, body.theme-frost .facebook-btn { border-color: #b3e5fc; color: #b3e5fc; background: #001d2d; }
 body.theme-frost .instagram-btn:hover, body.theme-frost .facebook-btn:hover { background: #b3e5fc; color: #001420; }
 body.theme-frost .reddit-btn:hover, body.theme-frost .twitch-btn:hover, body.theme-frost .youtube-btn:hover { background: #b3e5fc; color: #001420; }
-body.theme-frost #search-input { border-color: #b3e5fc; background-color: #001d2d; color: #b3e5fc; }
-body.theme-frost #search-input::placeholder { color: #b3e5fc; opacity: 0.7; }
 body.theme-frost .subfolder-header { color: #e1f5fe; background: #b3e5fc1a; border-left-color: #b3e5fc; }
 body.theme-frost summary.filter-folder-summary { border-color: #b3e5fc; background: #001d2d; color: #b3e5fc; }
 body.theme-frost summary.filter-folder-summary:hover, body.theme-frost summary.filter-folder-summary:focus { background: #b3e5fc; color: #001420; }
@@ -8346,8 +8686,6 @@ body.theme-garnet .reddit-btn, body.theme-garnet .twitch-btn, body.theme-garnet 
 body.theme-garnet .instagram-btn, body.theme-garnet .facebook-btn { border-color: #c2185b; color: #c2185b; background: #2d0012; }
 body.theme-garnet .instagram-btn:hover, body.theme-garnet .facebook-btn:hover { background: #c2185b; color: #1a0008; }
 body.theme-garnet .reddit-btn:hover, body.theme-garnet .twitch-btn:hover, body.theme-garnet .youtube-btn:hover { background: #c2185b; color: #1a0008; }
-body.theme-garnet #search-input { border-color: #c2185b; background-color: #2d0012; color: #c2185b; }
-body.theme-garnet #search-input::placeholder { color: #c2185b; opacity: 0.7; }
 body.theme-garnet .subfolder-header { color: #f06292; background: #c2185b1a; border-left-color: #c2185b; }
 body.theme-garnet summary.filter-folder-summary { border-color: #c2185b; background: #2d0012; color: #c2185b; }
 body.theme-garnet summary.filter-folder-summary:hover, body.theme-garnet summary.filter-folder-summary:focus { background: #c2185b; color: #1a0008; }
@@ -8382,8 +8720,6 @@ body.theme-royal .reddit-btn, body.theme-royal .twitch-btn, body.theme-royal .yo
 body.theme-royal .instagram-btn, body.theme-royal .facebook-btn { border-color: #4169e1; color: #4169e1; background: #001430; }
 body.theme-royal .instagram-btn:hover, body.theme-royal .facebook-btn:hover { background: #4169e1; color: #000a1a; }
 body.theme-royal .reddit-btn:hover, body.theme-royal .twitch-btn:hover, body.theme-royal .youtube-btn:hover { background: #4169e1; color: #000a1a; }
-body.theme-royal #search-input { border-color: #4169e1; background-color: #001430; color: #4169e1; }
-body.theme-royal #search-input::placeholder { color: #4169e1; opacity: 0.7; }
 body.theme-royal .subfolder-header { color: #6b8cff; background: #4169e11a; border-left-color: #4169e1; }
 body.theme-royal summary.filter-folder-summary { border-color: #4169e1; background: #001430; color: #4169e1; }
 body.theme-royal summary.filter-folder-summary:hover, body.theme-royal summary.filter-folder-summary:focus { background: #4169e1; color: #000a1a; }
@@ -8418,8 +8754,6 @@ body.theme-pistachio .reddit-btn, body.theme-pistachio .twitch-btn, body.theme-p
 body.theme-pistachio .instagram-btn, body.theme-pistachio .facebook-btn { border-color: #a3d977; color: #a3d977; background: #1a2d10; }
 body.theme-pistachio .instagram-btn:hover, body.theme-pistachio .facebook-btn:hover { background: #a3d977; color: #0f1a0a; }
 body.theme-pistachio .reddit-btn:hover, body.theme-pistachio .twitch-btn:hover, body.theme-pistachio .youtube-btn:hover { background: #a3d977; color: #0f1a0a; }
-body.theme-pistachio #search-input { border-color: #a3d977; background-color: #1a2d10; color: #a3d977; }
-body.theme-pistachio #search-input::placeholder { color: #a3d977; opacity: 0.7; }
 body.theme-pistachio .subfolder-header { color: #c5e1a5; background: #a3d9771a; border-left-color: #a3d977; }
 body.theme-pistachio summary.filter-folder-summary { border-color: #a3d977; background: #1a2d10; color: #a3d977; }
 body.theme-pistachio summary.filter-folder-summary:hover, body.theme-pistachio summary.filter-folder-summary:focus { background: #a3d977; color: #0f1a0a; }
@@ -8663,6 +8997,119 @@ body.compact-mode .bookmark-folder-title {
   color: #ffb84d;
 }
 
+@media (max-width: 480px) {
+  #bookmark-import-preview-modal .extension-dialog {
+    box-sizing: border-box;
+    padding: 1rem;
+  }
+
+  #bookmark-import-preview-title {
+    font-size: clamp(1.15rem, 5vw, 1.35rem);
+    line-height: 1.2;
+  }
+}
+
+.bookmark-command-dialog {
+  width: min(44rem, 100%);
+  padding: 1rem;
+}
+
+.bookmark-command-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bookmark-command-header h2 {
+  margin: 0;
+}
+
+.bookmark-command-dialog #bookmark-command-input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #697386;
+  border-radius: 6px;
+  background: #101018;
+  color: #f1f3f7;
+  font-size: 1rem;
+}
+
+.bookmark-command-dialog #bookmark-command-input:focus {
+  outline: 2px solid #ff9900;
+  outline-offset: 2px;
+}
+
+.bookmark-command-status,
+.bookmark-command-hint {
+  margin: 0.6rem 0;
+  color: #b8bdc9;
+  font-size: 0.85rem;
+}
+
+.bookmark-command-results {
+  display: grid;
+  gap: 0.4rem;
+  max-height: min(50vh, 26rem);
+  overflow-y: auto;
+  margin: 0.5rem 0;
+}
+
+.bookmark-command-result {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #424250;
+  border-radius: 6px;
+  background: #252532;
+  color: #f1f3f7;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bookmark-command-result:hover,
+.bookmark-command-result.selected,
+.bookmark-command-result:focus-visible {
+  border-color: #ff9900;
+  background: #302719;
+  outline: none;
+}
+
+.bookmark-command-result-title {
+  font-weight: 700;
+}
+
+.bookmark-command-result-url,
+.bookmark-command-result-context {
+  overflow-wrap: anywhere;
+  color: #c3c7d1;
+  font-size: 0.82rem;
+}
+
+.bookmark-command-empty {
+  padding: 0.8rem;
+  border: 1px dashed #424250;
+  border-radius: 6px;
+  color: #c3c7d1;
+  text-align: center;
+}
+
+.bookmark-command-hint kbd,
+#bookmark-command-open kbd {
+  padding: 0.1rem 0.3rem;
+  border: 1px solid #697386;
+  border-radius: 3px;
+  background: #252532;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8em;
+}
+
 .extension-dialog > ul {
   padding-left: 1.25rem;
   color: #e2e5eb;
@@ -8759,7 +9206,7 @@ body.compact-mode .bookmark-folder-title {
 
 .settings-section {
   margin-bottom: 0.85rem;
-  padding: 1rem 1.1rem;
+  padding: 0.85rem 0.9rem;
   border: 1px solid #343440;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
@@ -8771,13 +9218,13 @@ body.compact-mode .bookmark-folder-title {
 }
 
 .settings-section h3 {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.6rem;
   letter-spacing: 0.01em;
 }
 
 .settings-section-body {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.6rem;
 }
 
 .settings-tab-panel.active[data-tab-panel="appearance"],
@@ -8785,7 +9232,7 @@ body.compact-mode .bookmark-folder-title {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .settings-tab-panel.active[data-tab-panel="data"] {
@@ -8797,7 +9244,7 @@ body.compact-mode .bookmark-folder-title {
 .settings-tab-panel .settings-section {
   min-width: 0;
   margin: 0;
-  padding: 1rem;
+  padding: 0.85rem 0.9rem;
 }
 
 .settings-section-theme,
@@ -8817,12 +9264,13 @@ body.compact-mode .bookmark-folder-title {
 }
 
 .settings-section-title .settings-input {
+  max-width: 30rem;
   margin-bottom: 0;
 }
 
 .settings-section-quick-links .settings-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0.6rem;
 }
 
 .settings-section-quick-links .settings-field {
@@ -8831,6 +9279,10 @@ body.compact-mode .bookmark-folder-title {
 
 .settings-section-quick-links .settings-field .settings-input {
   margin-bottom: 0;
+}
+
+.settings-section-quick-links .settings-quicklink-new-tab {
+  grid-column: 1 / -1;
 }
 
 .settings-section-quick-links #add-quicklink-button {
@@ -8848,6 +9300,19 @@ body.compact-mode .bookmark-folder-title {
 }
 
 .settings-section-quick-links .settings-input[aria-invalid="true"] {
+  border-color: #ff7474;
+  box-shadow: 0 0 0 1px rgba(255, 116, 116, 0.25);
+}
+
+.settings-section-new-tab-redirect .settings-field-error {
+  display: block;
+  min-height: 1.1em;
+  margin-top: 0.2rem;
+  color: #ff8d8d;
+  font-size: 0.78rem;
+}
+
+.settings-section-new-tab-redirect .settings-input[aria-invalid="true"] {
   border-color: #ff7474;
   box-shadow: 0 0 0 1px rgba(255, 116, 116, 0.25);
 }
@@ -8939,9 +9404,9 @@ body .custom-quicklink-controls .settings-button:disabled {
 }
 
 .settings-section-theme .settings-grid {
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
-  gap: 0.6rem;
-  padding: 0.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 0.4rem;
+  padding: 0.15rem;
 }
 
 .settings-current-choice {
@@ -8974,12 +9439,21 @@ body .custom-quicklink-controls .settings-button:disabled {
 .settings-option-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
 .settings-option-toolbar .settings-input {
-  flex: 1 1 12rem;
+  flex: 0 1 20rem;
+  max-width: 20rem;
   min-width: 0;
+  margin: 0;
+}
+
+.settings-option-count {
+  flex: 0 0 auto;
+  color: #aeb4c0;
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 .settings-option-toolbar .settings-random-btn {
@@ -8998,9 +9472,17 @@ body .custom-quicklink-controls .settings-button:disabled {
   padding: 0.55rem;
 }
 
+.settings-section-theme .settings-option {
+  min-height: 72px;
+  padding: 0.4rem;
+}
+
 .settings-section-theme .settings-option > span {
   color: var(--theme-preview-accent, #e2e5eb);
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
   font-weight: 650;
+  line-height: 1.15;
 }
 
 .settings-section-font .settings-option {
@@ -9011,6 +9493,45 @@ body .custom-quicklink-controls .settings-button:disabled {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
   gap: 0.5rem;
+}
+
+.settings-font-size-custom {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.settings-font-size-custom > label {
+  color: #c7ccd6;
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.settings-font-size-custom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 22rem;
+}
+
+.settings-font-size-custom-controls .settings-input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-font-size-custom-controls .settings-button {
+  min-height: 42px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.settings-font-size-custom .settings-hint {
+  margin: 0;
+}
+
+.settings-font-size-custom-controls .settings-input[aria-invalid="true"] {
+  border-color: #ff6b6b;
 }
 
 .settings-section-animations .settings-grid {
@@ -9106,6 +9627,21 @@ body .settings-section-quick-actions .settings-button:hover {
   color: #fff;
 }
 
+body .settings-section-quick-actions .settings-button:focus-visible {
+  outline: 2px solid var(--settings-accent, #ff9900);
+  outline-offset: 2px;
+}
+
+body .settings-section-quick-actions .settings-button:active:not(:disabled),
+body .settings-section-quick-actions .settings-button.is-just-clicked,
+body .settings-section-quick-actions .settings-button[aria-pressed="true"],
+body .settings-section-quick-actions .settings-button.is-open {
+  transform: translateY(0) scale(0.98);
+  border-color: var(--settings-accent, #ff9900);
+  background: var(--settings-selected-background, rgba(255, 153, 0, 0.16));
+  color: var(--settings-accent, #ff9900);
+}
+
 .settings-section-sorting .settings-field {
   max-width: 34rem;
 }
@@ -9125,6 +9661,38 @@ body .settings-section-quick-actions .settings-button:hover {
   border: 1px solid #41424f;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
+}
+
+.settings-sync-group {
+  margin-top: 0.85rem;
+}
+
+.settings-sync-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 650;
+}
+
+.settings-sync-toggle input {
+  accent-color: #ff9900;
+}
+
+#settings-sync-status[data-state="error"] {
+  color: #ff8a80;
+}
+
+#settings-sync-status[data-state="warning"] {
+  color: #ffd180;
+}
+
+.settings-sync-group .settings-data-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0.25rem;
+}
+
+.settings-sync-group .settings-input {
+  min-width: 0;
 }
 
 .settings-backup-group h4 {
@@ -9238,6 +9806,10 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
 }
 
+.settings-section-theme .theme-preview {
+  height: 36px;
+}
+
 .theme-preview::after {
   position: absolute;
   right: 0;
@@ -9269,6 +9841,14 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
 }
 
 @media (max-width: 640px) {
+  .bookmark-command-dialog {
+    padding: 0.8rem;
+  }
+
+  .bookmark-command-hint {
+    font-size: 0.75rem;
+  }
+
   #settings-modal {
     padding: 0.5rem;
     box-sizing: border-box;
@@ -9287,23 +9867,26 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
   }
 
   .settings-tabs {
-    gap: 0.4rem;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
     padding: 0;
-    scrollbar-width: none;
-  }
-
-  .settings-tabs::-webkit-scrollbar {
-    display: none;
   }
 
   .settings-search {
+    width: auto;
+    max-width: none;
     margin: 0.65rem 0.75rem 0;
   }
 
   .settings-tab {
-    padding: 0.5rem 0.65rem;
-    font-size: 0.82rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.45rem 0.25rem;
+    font-size: clamp(0.65rem, 2.8vw, 0.75rem);
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
 
   .settings-header-actions {
@@ -9360,7 +9943,7 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
 
   .settings-section-theme .settings-grid,
   .settings-section-font .settings-grid {
-    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   }
 
   .settings-section-font .settings-grid {
@@ -9371,6 +9954,12 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
     align-items: stretch;
     flex-direction: column;
     gap: 0.5rem;
+  }
+
+  .settings-option-toolbar .settings-input {
+    width: 100%;
+    max-width: none;
+    flex: 0 1 auto;
   }
 
   .settings-option-toolbar .settings-random-btn {
@@ -9400,7 +9989,7 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
   }
 
   .settings-footer {
-    padding: 0.75rem;
+    padding: 0.6rem 0.75rem;
     flex-wrap: wrap;
     justify-content: space-between;
   }
@@ -9419,7 +10008,7 @@ body .settings-backup-group-full .settings-data-actions #settings-import-full-bu
   max-height: min(92vh, 840px);
   padding: clamp(1rem, 4vw, 2rem);
   padding-bottom: 1.5rem;
-  scroll-padding-bottom: 7rem;
+  scroll-padding-bottom: 1.5rem;
 }
 
 #workmode-modal #workmode-title:focus {
@@ -9567,8 +10156,6 @@ body:not([class*="theme-"]) #workmode-modal .workmode-day-preset {
 }
 
 #workmode-modal #workmode-folder-list {
-  max-height: 240px;
-  overflow: auto;
   padding: 0.35rem;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 6px;
@@ -9673,14 +10260,36 @@ body:not([class*="theme-"]) #workmode-modal input[type="checkbox"] {
   color: #ff8a80;
 }
 
+#workmode-modal input:not([type="checkbox"]):not([type="radio"]),
+#workmode-modal select {
+  border-color: var(--settings-accent, #ff9900);
+  background-color: var(--settings-control-surface, #222);
+  color: var(--settings-accent, #f1f1f1);
+}
+
+#workmode-modal input[type="checkbox"] {
+  accent-color: var(--settings-accent, #ff9900);
+}
+
+#workmode-modal button:not(#workmode-cancel):not(#workmode-ok) {
+  border: 1px solid var(--settings-accent, #666);
+  background-color: var(--settings-control-surface, #222);
+  color: var(--settings-accent, #f1f1f1);
+}
+
+#workmode-modal #workmode-profile-shortcuts,
+#workmode-modal #workmode-folder-list {
+  max-height: none;
+  overflow: visible;
+}
+
 #workmode-modal .modal-footer {
-  position: sticky;
-  bottom: -1px;
-  z-index: 2;
-  margin-bottom: -0.5rem;
-  padding: 0.9rem 0 0.75rem;
-  background-color: inherit;
-  box-shadow: 0 -10px 14px rgba(0, 0, 0, 0.18);
+  position: static;
+  margin: 1rem 0 0;
+  padding: 1rem 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  box-shadow: none;
 }
 
 #workmode-modal .modal-footer button {
@@ -9706,6 +10315,17 @@ body:not([class*="theme-"]) #workmode-modal input[type="checkbox"] {
   #workmode-modal .workdays-config {
     gap: 0.45rem;
   }
+}
+
+body[class*="theme-"] #search-input {
+  border-color: var(--settings-accent);
+  background-color: var(--search-input-background, var(--settings-control-surface));
+  color: var(--settings-accent);
+}
+
+body[class*="theme-"] #search-input::placeholder {
+  color: var(--settings-accent);
+  opacity: 0.7;
 }
 
 /* Compact, keyboard-accessible disclosure for the three related Work Mode actions. */
@@ -9777,6 +10397,17 @@ body:not([class*="theme-"]) #workmode-modal input[type="checkbox"] {
   justify-content: flex-start;
   margin: 0;
   text-align: left;
+}
+
+#bookmark-filter-dropdown .work-mode-filter-controls select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #ff9900;
+  border-radius: 5px;
+  background: #222;
+  color: #fff;
 }
 
 #bookmark-filter-dropdown .filter-button[aria-pressed="true"],

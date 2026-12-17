@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Save current tab - Hello Stitch</title>
+  <link rel="stylesheet" href="popup.css" />
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>Save to Hello Stitch</h1>
+    <a id="open-hello-stitch" class="open-hello-stitch" target="_blank" rel="noopener">Open Hello Stitch ↗</a>
+    <p id="current-page" class="current-page" aria-live="polite">Loading current tab…</p>
+    <form id="save-form">
+      <label for="bookmark-title">Title</label>
+      <input id="bookmark-title" name="title" type="text" maxlength="3000" autocomplete="off" required />
+
+      <label for="bookmark-folder">Folder</label>
+      <select id="bookmark-folder" name="folder" required></select>
+
+      <label for="bookmark-tags">Tags</label>
+      <input id="bookmark-tags" name="tags" type="text" placeholder="e.g. read later, work" autocomplete="off" />
+      <small>Separate tags with commas. Tags stay on this device.</small>
+
+      <button id="save-bookmark" type="submit" disabled>Save bookmark</button>
+      <p id="save-status" role="status" aria-live="polite"></p>
+    </form>
+    <details class="session-section">
+      <summary id="session-heading">Save or reopen a session</summary>
+      <div class="session-controls">
+        <p class="session-help">Tab titles and addresses are read only when you save. Hello Stitch asks for permission first.</p>
+        <form id="save-session-form">
+          <label for="session-name">Session name</label>
+          <input id="session-name" name="sessionName" type="text" maxlength="120" autocomplete="off" required />
+          <button id="save-session" type="submit" disabled>Save session</button>
+        </form>
+        <p id="session-status" role="status" aria-live="polite"></p>
+        <label for="saved-session-select">Open a saved session</label>
+        <select id="saved-session-select" disabled>
+          <option value="">No saved sessions</option>
+        </select>
+        <button id="open-session" type="button" disabled>Open session</button>
+      </div>
+    </details>
+    <footer>Shortcut: <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "hello-stitch",
+  "private": true,
+  "scripts": {
+    "test:node": "node tests/utils.test.js && node tests/bookmark-import.test.js && node tests/bookmark-actions.test.js && node tests/render.test.js && node tests/background.test.js",
+    "test:browser": "playwright test",
+    "test": "npm run test:node && npm run test:browser"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

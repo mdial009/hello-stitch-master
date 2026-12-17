@@ -1,4 +1,107 @@
 // Render functions for displaying bookmarks
+const COLUMN_COLLAPSED_STATE_KEY = "bookmarkColumnCollapsedState";
+const FOLDER_COLUMN_ORDER_KEY = "bookmarkFolderColumnOrder";
+const FOLDER_COLUMN_DRAG_TYPE = "application/x-hello-stitch-folder-id";
+const BOOKMARK_ACTION_ICONS = {
+  pin: [["path", { d: "m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" }]],
+  copy: [
+    ["rect", { x: "8", y: "8", width: "13", height: "13", rx: "2" }],
+    ["path", { d: "M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" }],
+  ],
+  edit: [
+    ["path", { d: "M12 20h9" }],
+    ["path", { d: "m16.5 3.5 4 4L9 19l-5 1 1-5 11.5-11.5Z" }],
+  ],
+  delete: [
+    ["path", { d: "M3 6h18" }],
+    ["path", { d: "M8 6V4h8v2M19 6l-1 14H6L5 6" }],
+    ["path", { d: "M10 11v5M14 11v5" }],
+  ],
+  notes: [
+    ["path", { d: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z" }],
+    ["path", { d: "M14 2v6h6M8 13h8M8 17h8" }],
+  ],
+};
+
+function createBookmarkActionIcon(name) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("class", "bookmark-action-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  BOOKMARK_ACTION_ICONS[name].forEach(([tagName, attributes]) => {
+    const shape = document.createElementNS(namespace, tagName);
+    Object.entries(attributes).forEach(([attribute, value]) => shape.setAttribute(attribute, value));
+    svg.appendChild(shape);
+  });
+  return svg;
+}
+
+function loadColumnState() {
+  const savedState = localStorage.getItem(COLUMN_COLLAPSED_STATE_KEY);
+  if (!savedState) return [];
+
+  try {
+    const state = JSON.parse(savedState);
+    if (!Array.isArray(state) || state.some((item) =>
+      !item || typeof item.title !== "string" || typeof item.collapsed !== "boolean"
+    )) {
+      throw new TypeError("Saved bookmark column state has an invalid format.");
+    }
+    return state;
+  } catch (error) {
+    console.error("Could not load bookmark column state:", error);
+    return [];
+  }
+}
+
+function saveColumnState() {
+  const state = Array.from(document.querySelectorAll(".dynamic-column")).map((column) => ({
+    title: column.getAttribute("data-column-title") || "",
+    collapsed: column.classList.contains("collapsed"),
+  }));
+  localStorage.setItem(COLUMN_COLLAPSED_STATE_KEY, JSON.stringify(state));
+}
+
+function loadFolderColumnOrder() {
+  const savedOrder = localStorage.getItem(FOLDER_COLUMN_ORDER_KEY);
+  if (!savedOrder) return [];
+
+  try {
+    const order = JSON.parse(savedOrder);
+    if (!Array.isArray(order) || order.some((folderId) => typeof folderId !== "string")) {
+      throw new TypeError("Saved folder column order has an invalid format.");
+    }
+    return order;
+  } catch (error) {
+    console.error("Could not load folder column order:", error);
+    return [];
+  }
+}
+
+function saveFolderColumnOrder(folderIds) {
+  localStorage.setItem(FOLDER_COLUMN_ORDER_KEY, JSON.stringify(folderIds));
+}
+
+function performFolderColumnMove(folderIds, draggedFolderId, targetFolderId, insertAfter) {
+  const order = folderIds.map(String);
+  const originalOrder = order.slice();
+  const sourceId = String(draggedFolderId);
+  const targetId = String(targetFolderId);
+  const sourceIndex = order.indexOf(sourceId);
+  if (sourceIndex < 0 || !order.includes(targetId) || sourceId === targetId) {
+    return { order, moved: false };
+  }
+
+  const [movedFolderId] = order.splice(sourceIndex, 1);
+  const targetIndex = order.indexOf(targetId) + (insertAfter ? 1 : 0);
+  order.splice(targetIndex, 0, movedFolderId);
+  const moved = order.some((folderId, index) => folderId !== originalOrder[index]);
+  return { order: moved ? order : originalOrder, moved };
+}
+
 function setBookmarkTitleHighlight(element, text, query) {
   element.replaceChildren();
   const source = String(text || "");
@@ -63,11 +166,14 @@ function render(columns) {
   if (!container) return;
   
   container.innerHTML = "";
+  const isManualSort = localStorage.getItem("bookmarkSortPreference") === "manual";
 
   if (!columns || columns.length === 0) {
     container.innerHTML = "<p>No bookmarks found</p>";
     return;
   }
+
+  const savedColumnStates = loadColumnState();
 
   // Flatten columns: create separate columns for each subfolder
   const flattenedColumns = [];
@@ -116,6 +222,18 @@ function render(columns) {
     });
   });
 
+  if (isManualSort) {
+    const savedOrder = loadFolderColumnOrder();
+    if (savedOrder.length) {
+      const orderIndex = new Map(savedOrder.map((folderId, index) => [folderId, index]));
+      flattenedColumns.sort((left, right) => {
+        const leftIndex = orderIndex.get(String(left.folderId));
+        const rightIndex = orderIndex.get(String(right.folderId));
+        return (leftIndex ?? Number.POSITIVE_INFINITY) - (rightIndex ?? Number.POSITIVE_INFINITY);
+      });
+    }
+  }
+
   // Render each flattened column
   flattenedColumns.forEach(function(col) {
     const columnDiv = document.createElement("div");
@@ -126,7 +244,11 @@ function render(columns) {
     const summary = document.createElement("div");
     summary.className = "column-summary";
     const displayTitle = col.displayTitle || col.title;
-    summary.setAttribute("data-tooltip", "Path: " + col.title);
+    summary.setAttribute(
+      "data-tooltip",
+      isManualSort ? `Path: ${col.title}. Drag to reorder this column.` : "Path: " + col.title
+    );
+    summary.draggable = isManualSort && Boolean(col.folderId);
     
     const titleSpan = document.createElement("span");
     titleSpan.textContent = displayTitle;
@@ -159,6 +281,26 @@ function render(columns) {
       if (e.target === collapseBtn) return;
       collapseBtn.click();
     });
+
+    if (summary.draggable) {
+      summary.title = "Drag to reorder this folder column. This only changes Hello Stitch’s display order.";
+      summary.addEventListener("dragstart", function(event) {
+        if (!event.dataTransfer) {
+          event.preventDefault();
+          return;
+        }
+        event.stopPropagation();
+        event.dataTransfer.setData(FOLDER_COLUMN_DRAG_TYPE, String(col.folderId));
+        event.dataTransfer.effectAllowed = "move";
+        columnDiv.classList.add("column-dragging");
+      });
+      summary.addEventListener("dragend", function() {
+        columnDiv.classList.remove("column-dragging");
+        document.querySelectorAll(".column-drop-target").forEach((target) => {
+          target.classList.remove("column-drop-target");
+        });
+      });
+    }
     
     columnDiv.appendChild(summary);
 
@@ -307,16 +449,15 @@ function render(columns) {
 
         // Action buttons container
         const actionsDiv = document.createElement("div");
-        actionsDiv.style.display = "flex";
-        actionsDiv.style.gap = "0.5em";
-        actionsDiv.style.marginTop = "0.3em";
+        actionsDiv.className = "bookmark-actions";
 
         // Pin button - Add click handler directly
         const pinBtn = document.createElement("button");
         pinBtn.className = "pin-btn";
         pinBtn.setAttribute("data-url", bm.url);
         pinBtn.setAttribute("data-tooltip", "Pin bookmark to top");
-        pinBtn.textContent = "☆";
+        pinBtn.setAttribute("aria-label", `Pin ${bm.title || "bookmark"} to top`);
+        pinBtn.appendChild(createBookmarkActionIcon("pin"));
         pinBtn.addEventListener("click", function(e) {
           e.preventDefault();
           e.stopPropagation();
@@ -332,16 +473,23 @@ function render(columns) {
         copyBtn.className = "copy-url-btn";
         copyBtn.setAttribute("data-url", bm.url);
         copyBtn.setAttribute("data-tooltip", "Copy URL to clipboard");
-        copyBtn.textContent = "📋";
+        copyBtn.setAttribute("aria-label", `Copy URL for ${bm.title || "bookmark"}`);
+        copyBtn.appendChild(createBookmarkActionIcon("copy"));
         copyBtn.addEventListener("click", function(e) {
           e.preventDefault();
           e.stopPropagation();
           const url = this.getAttribute("data-url");
           if (url && navigator.clipboard) {
             navigator.clipboard.writeText(url).then(() => {
-              const old = this.textContent;
-              this.textContent = "✓";
-              setTimeout(() => { this.textContent = old || "📋"; }, 1000);
+              const originalLabel = `Copy URL for ${bm.title || "bookmark"}`;
+              this.classList.add("copied");
+              this.setAttribute("data-tooltip", "URL copied");
+              this.setAttribute("aria-label", "URL copied");
+              setTimeout(() => {
+                this.classList.remove("copied");
+                this.setAttribute("data-tooltip", "Copy URL to clipboard");
+                this.setAttribute("aria-label", originalLabel);
+              }, 1000);
             });
           }
         });
@@ -353,8 +501,9 @@ function render(columns) {
         editBtn.setAttribute("data-bookmark-id", bm.id || "");
         editBtn.setAttribute("data-url", bm.url);
         editBtn.setAttribute("data-title", bm.title);
-        editBtn.setAttribute("data-tooltip", "Edit bookmark");
-        editBtn.textContent = "✎";
+        editBtn.setAttribute("data-tooltip", "Edit title, URL, folder, and tags");
+        editBtn.setAttribute("aria-label", `Edit ${bm.title || "bookmark"} title, URL, folder, and tags`);
+        editBtn.appendChild(createBookmarkActionIcon("edit"));
         actionsDiv.appendChild(editBtn);
 
         // Delete button
@@ -363,15 +512,19 @@ function render(columns) {
         deleteBtn.setAttribute("data-bookmark-id", bm.id || "");
         deleteBtn.setAttribute("data-url", bm.url);
         deleteBtn.setAttribute("data-tooltip", "Delete bookmark");
-        deleteBtn.textContent = "✕";
+        deleteBtn.setAttribute("aria-label", `Delete ${bm.title || "bookmark"}`);
+        deleteBtn.appendChild(createBookmarkActionIcon("delete"));
         actionsDiv.appendChild(deleteBtn);
 
         // Notes button
         const notesBtn = document.createElement("button");
         notesBtn.className = "notes-btn";
         notesBtn.setAttribute("data-url", bm.url);
-        notesBtn.setAttribute("data-tooltip", "Add note");
-        notesBtn.textContent = "📝";
+        const hasNote = typeof window.bookmarkNotes?.[bm.url] === "string" &&
+          window.bookmarkNotes[bm.url].trim().length > 0;
+        notesBtn.setAttribute("data-tooltip", hasNote ? "Edit note" : "Add note");
+        notesBtn.setAttribute("aria-label", `${hasNote ? "Edit" : "Add"} note for ${bm.title || "bookmark"}`);
+        notesBtn.appendChild(createBookmarkActionIcon("notes"));
         notesBtn.addEventListener("click", function(e) {
           e.preventDefault();
           e.stopPropagation();
@@ -392,6 +545,7 @@ function render(columns) {
         checkbox.setAttribute("data-bookmark-id", bm.id || "");
         checkbox.setAttribute("data-title", bm.title);
         checkbox.setAttribute("data-tooltip", "Select for bulk actions");
+        checkbox.setAttribute("aria-label", `Select ${bm.title || "bookmark"} for bulk actions`);
         const selectionKey = bm.id ? String(bm.id) : bm.url;
         checkbox.checked = window.selectedBookmarks.has(selectionKey);
         if (checkbox.checked) li.classList.add("selected");
@@ -471,14 +625,11 @@ function render(columns) {
     columnDiv.appendChild(ul);
     
     // Restore collapsed state from localStorage
-    if (typeof loadColumnState === "function") {
-      const state = loadColumnState();
-      const saved = state.find(function(s) { return s.title === col.title; });
-      if (saved && saved.collapsed) {
-        columnDiv.classList.add("collapsed");
-        collapseBtn.classList.add("collapsed");
-        ul.style.display = "none";
-      }
+    const saved = savedColumnStates.find(function(state) { return state.title === col.title; });
+    if (saved && saved.collapsed) {
+      columnDiv.classList.add("collapsed");
+      collapseBtn.classList.add("collapsed");
+      ul.style.display = "none";
     }
     
     const resizeHandle = document.createElement("div");
@@ -599,6 +750,20 @@ function setupDragAndDrop() {
   container.dataset.dragDropSetup = "true";
 
   container.addEventListener("dragover", function(e) {
+    const isColumnDrag = Array.from(e.dataTransfer?.types || []).includes(FOLDER_COLUMN_DRAG_TYPE);
+    if (isColumnDrag) {
+      const targetColumn = e.target.closest(".dynamic-column");
+      if (!targetColumn) return;
+      e.preventDefault();
+      document.querySelectorAll(".column-drop-target").forEach((column) => {
+        if (column !== targetColumn) column.classList.remove("column-drop-target");
+      });
+      if (targetColumn.getAttribute("data-folder-id") !== e.dataTransfer.getData(FOLDER_COLUMN_DRAG_TYPE)) {
+        targetColumn.classList.add("column-drop-target");
+      }
+      return;
+    }
+
     e.preventDefault();
     const target = e.target.closest("li.bookmark-item, .dynamic-column");
     if (target) {
@@ -608,6 +773,15 @@ function setupDragAndDrop() {
   });
   
   container.addEventListener("dragleave", function(e) {
+    const isColumnDrag = Array.from(e.dataTransfer?.types || []).includes(FOLDER_COLUMN_DRAG_TYPE);
+    if (isColumnDrag) {
+      const targetColumn = e.target.closest(".dynamic-column");
+      if (targetColumn && !targetColumn.contains(e.relatedTarget)) {
+        targetColumn.classList.remove("column-drop-target");
+      }
+      return;
+    }
+
     const target = e.target.closest("li.bookmark-item, .dynamic-column");
     if (target) {
       target.classList.remove("drag-over");
@@ -616,6 +790,29 @@ function setupDragAndDrop() {
   
   container.addEventListener("drop", function(e) {
     e.preventDefault();
+    const draggedFolderId = e.dataTransfer.getData(FOLDER_COLUMN_DRAG_TYPE);
+    if (draggedFolderId) {
+      const targetColumn = e.target.closest(".dynamic-column");
+      document.querySelectorAll(".column-drop-target").forEach((column) => {
+        column.classList.remove("column-drop-target");
+      });
+      if (!targetColumn) return;
+
+      const targetFolderId = targetColumn.getAttribute("data-folder-id");
+      const folderIds = Array.from(container.querySelectorAll(".dynamic-column"))
+        .map((column) => column.getAttribute("data-folder-id"))
+        .filter(Boolean);
+      const targetBounds = targetColumn.getBoundingClientRect();
+      const insertAfter = e.clientX >= targetBounds.left + targetBounds.width / 2;
+      const result = performFolderColumnMove(folderIds, draggedFolderId, targetFolderId, insertAfter);
+      if (!result.moved) return;
+
+      saveFolderColumnOrder(result.order);
+      if (typeof window.renderCurrent === "function") window.renderCurrent();
+      else render(columns);
+      return;
+    }
+
     const target = e.target.closest("li.bookmark-item, .dynamic-column");
     if (!target) return;
 
@@ -664,8 +861,10 @@ function setupDragAndDrop() {
   });
 
   container.addEventListener("dragend", function() {
-    document.querySelectorAll(".drag-over").forEach((element) => {
+    document.querySelectorAll(".drag-over, .column-drop-target, .column-dragging").forEach((element) => {
       element.classList.remove("drag-over");
+      element.classList.remove("column-drop-target");
+      element.classList.remove("column-dragging");
     });
   });
 }
@@ -698,5 +897,6 @@ function updateHeaderDropdown() {
 // Expose drag-and-drop functions globally
 window.performBookmarkMove = performBookmarkMove;
 window.performColumnMove = performColumnMove;
+window.performFolderColumnMove = performFolderColumnMove;
 window.setupDragAndDrop = setupDragAndDrop;
 window.updateHeaderDropdown = updateHeaderDropdown;
